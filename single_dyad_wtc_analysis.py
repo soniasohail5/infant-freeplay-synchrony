@@ -226,6 +226,33 @@ def plot_wtc_xwt(dyad_number, dyad_info, joint_name, dt, s0):
     
     plt.show()
     
+def compute_cwt(dyad_info, joint_name, dt, dj=1/12):
+    # Compute the wavelet transform for a given pair of time series signals, representing an infant-parent dyad 
+    if isinstance(joint_name, list):
+        if len(joint_name) == 2:
+            infant_signal = preprocess_signal(dyad_info["Infant"][joint_name[0]])
+            parent_signal = preprocess_signal(dyad_info["Parent"][joint_name[1]])
+        else:
+            raise Exception("Number of joint names exceed number of subjects for WTC.")
+    else:
+        infant_signal = preprocess_signal(dyad_info["Infant"][joint_name])
+        parent_signal = preprocess_signal(dyad_info["Parent"][joint_name])
+        
+    dyad_cwt = {}
+        
+    dyad_signal = [infant_signal, parent_signal]
+    labels = ["infant", "parent"]
+    for (label, signal) in zip(labels, dyad_signal):
+        cwt, sj, freqs, coi, fft, fft_freqs = wavelet.cwt(signal, dt, dj)
+        dyad_cwt[label]["WCT"] = cwt
+        dyad_cwt[label]["Scale"] = sj
+        dyad_cwt[label]["Freqs"] = freqs
+        dyad_cwt[label]["COI"] = coi
+        dyad_cwt[label]["FFT"] = fft
+        dyad_cwt[label]["FFT_Freqs"] = fft_freqs
+      
+    return dyad_cwt
+
 def main():
     
     # Initialize necessary info for wavelet analysis 
