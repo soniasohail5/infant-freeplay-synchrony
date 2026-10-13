@@ -13,14 +13,14 @@ and plots it as a time-frequency heatmap.
 
 WMS Calculation
 - Compute the continuous wavelet transform (CWT) of each signal using the Morlet wavelet
-- Compute instantaneous phase of each signal using the Hilbert transform
+- Compute instantaneous phase of each signal (Hilbert transform not needed since CWT utilizes complex wavelets)
 - Compute the instantaneous relative phase difference
 - Create a histogram of the relative phase differences over a sliding window (window size to be specified) (use np.histogram w/ density=True to get the probablities)
 - Compute the probablities of each bin in the histogram
 - Compute the Shannon entropy of the histogram to quantify the degree of synchrony (scipy.stats.entropy)
 - Normalize the entropy values to a scale of 0 to 1 by dividing entropy by ln(max # of bins)
 
-0 indicates perfect synchrony and 1 indicates complete asynchrony
+
 '''
 
 def compute_wms(dyad_info, joint_name, fs, window_size, step_size):
@@ -52,33 +52,41 @@ def compute_wms(dyad_info, joint_name, fs, window_size, step_size):
     wms_values = []
     time_points = []
     
+    # Compute the continuous wavelet transform (CWT) for both signals
+    dyad_wct = compute_wct(dyad_info, joint_name, fs)
+    
+    signal1 = dyad_wct["Infant"]["CWT"] # time x frequency
+    signal2 = dyad_wct["Parent"]["CWT"] # time x frequency
+    
     # Loop through the signals with a sliding window
-    for start in range(0, len(signal1) - window_samples + 1, step_samples):
-        end = start + window_samples
+    for start in range(0, len(min(signal1.shape[0], signal2.shape[0])) - window_samples + 1, step_samples):
+        for frequency_index in range(min(signal1.shape[1], signal2.shape[1])):  # Loop through each frequency
+            end = start + window_samples
+            
+            # Extract the current window from both signals
+            window_signal1 = signal1[start:end, frequency_index]
+            window_signal2 = signal2[start:end, frequency_index]
+            
+            # Compute instantaneous phase using Hilbert transform
+            phase_signal1 = np.angle(window_signal1)
+            phase_signal2 = np.angle(window_signal2)
+            
+            # Compute relative phase difference
+            phase_diff = np.unwrap(phase_signal1 - phase_signal2)
+            relative_phase_diff = (phase_diff + np.pi) % (2 * np.pi) - np.pi  # Wrap to [-pi, pi]
+            
+            # Create histogram of relative phase differences
+            hist, bin_edges = np.histogram(relative_phase_diff, bins=num_bins, density=True)
+            
+            # Compute Shannon entropy
+            entropy_value = stats.entropy(hist)  
+            
+            # Normalize entropy to scale of 0 to 1
+            normalized_entropy = entropy_value / np.log(num_bins)
+            
+            # Append the normalized entropy to the list of WMS values
+            wms_values.append(normalized_entropy)
+            time_points.append(start + window_samples // 2)  # Center of the window
         
-        # Extract the current window from both signals
-        window_signal1 = signal1[start:end]
-        window_signal2 = signal2[start:end]
-        
-        # Compute the continuous wavelet transform (CWT) for both signals
-        cwt_signal1, _ = compute_wct(window_signal1, )
-        cwt_signal2, _ = compute_wct(window_signal2, )
-        
-        # Compute instantaneous phase using Hilbert transform
-        phase_signal1 = np.angle(sig.hilbert(cwt_signal1))
-        phase_signal2 = np.angle(sig.hilbert(cwt_signal2))
-        
-        # Compute relative phase difference
-        relative_phase_diff = np.unwrap(phase_signal1 - phase_signal2)
-        
-        # Create histogram of relative phase differences
-        hist, bin_edges = np.histogram(relative_phase_diff, bins=num_bins, density=True)
-        
-        # Compute Shannon entropy
-        entropy_value = stats.entropy(hist)  
-        
-        # Normalize entropy to scale of 0 to 1
-        normalized_entropy = entropy_value / np.log(num_bins)
-        
-        # Append the normalized entropy to the list of WMS values
-        wms_values.append(normalized_entropy)
+    return np.array(wms_values), np.array(time_points)
+
