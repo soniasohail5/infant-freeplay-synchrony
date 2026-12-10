@@ -22,7 +22,7 @@ and concatencate the coherence and CWT values before plotting
 
 DESIRED_JOINT_INDICES = [12, 13, 14, 15, 16, 17, 18, 19]
 mother = wavelet.Morlet(8) # taken from Fujiwara paper
-keypoints_dir = "/mnt/c/3HYPER FREEPLAY DV METRABs/MATLAB Keypoints 2/2D Keypoints Processed/3HYPER.097 FREEPLAY DV PROCESSED 2D Keypoints.mat"
+keypoints_dir = "/mnt/c/3HYPER FREEPLAY DV METRABs/MATLAB Keypoints 2/2D Keypoints Processed/3HYPER.025 FREEPLAY DV PROCESSED 2D Keypoints.mat"
 DESIRED_JOINT_NAMES = ["Neck", "Left Clavicle", "Right Clavicle", "Head", "Left Shoulder", "Right Shoulder", "Left Elbow", "Right Elbow"]
 MORLET_STD = 1/np.sqrt(2) # standard deviation of the Morlet wavelet (used for computing the minimum number of frames needed for wavelet analysis)
 
@@ -229,7 +229,7 @@ def plot_wtc_xwt(dyad_number, dyad_info, joint_name, dt, s0):
 def compute_cwt(dyad_info, joint_name, dt, dj=1/12):
     # Compute the wavelet transform for a given pair of time series signals, representing an infant-parent dyad 
     if isinstance(joint_name, list):
-        if len(joint_name) == 2:
+        if len(joint_name) == 2: # for unlike joint pairs (ie. arm and leg)
             infant_signal = preprocess_signal(dyad_info["Infant"][joint_name[0]])
             parent_signal = preprocess_signal(dyad_info["Parent"][joint_name[1]])
         else:
@@ -241,10 +241,11 @@ def compute_cwt(dyad_info, joint_name, dt, dj=1/12):
     dyad_cwt = {}
         
     dyad_signal = [infant_signal, parent_signal]
-    labels = ["infant", "parent"]
+    labels = ["Infant", "Parent"]
     for (label, signal) in zip(labels, dyad_signal):
+        dyad_cwt[label] = {}
         cwt, sj, freqs, coi, fft, fft_freqs = wavelet.cwt(signal, dt, dj)
-        dyad_cwt[label]["WCT"] = cwt
+        dyad_cwt[label]["CWT"] = cwt
         dyad_cwt[label]["Scale"] = sj
         dyad_cwt[label]["Freqs"] = freqs
         dyad_cwt[label]["COI"] = coi
@@ -269,11 +270,6 @@ def main():
 
         # print(f"Computing WTC for {joint_name}....")
         # plot_wtc_xwt(dyad_number, dyad_info, joint_name, dt, s0)
-        
-        infant_segments = find_non_nan_segments(infant_signal)
-        print(infant_segments)
-    
-
 if __name__ == "__main__":
     main()
     
