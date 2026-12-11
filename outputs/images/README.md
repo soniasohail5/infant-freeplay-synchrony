@@ -21,4 +21,4 @@ This folder collects quality-control plots and synchrony summaries for reviewing
 
 ![Saved WMS heatmap from the processed dyad 25 movement signals](documentation/wms-heatmap.png)
 
-A PNG exported from the corrected-mode WMS plot for dyad 25.
+This PNG exports the full corrected-mode WMS heatmap for the infant neck and parent right elbow in dyad 25. The horizontal axis is the right endpoint of each analysis window in seconds, and the vertical axis is frequency in Hz on a logarithmic scale. Yellow indicates a more concentrated relative-phase distribution and purple indicates a less concentrated one. The plot can be used to find intervals to inspect in the synchronized viewer.

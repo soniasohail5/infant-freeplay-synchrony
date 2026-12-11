@@ -28,4 +28,4 @@ Use `--mode corrected` for a full-circle phase histogram with the requested numb
 
 ![Corrected-mode WMS heatmap for dyad 25, infant neck and parent right elbow](../../outputs/images/documentation/wms-heatmap.png)
 
-Corrected-mode WMS computed from dyad 25’s processed movement signals and rendered with `wms_matlab.plot_wms_heatmap`.
+This corrected-mode plot uses the infant neck and parent right elbow signals from dyad 25. Each column summarizes relative-phase concentration over roughly four seconds and is plotted at the window’s right endpoint. The vertical axis spans 0.5–2 Hz, and brighter colors indicate more concentrated relative phase at that frequency. For example, the bright patch near 40 seconds and about 1.3 Hz identifies a window where the phase relationship was relatively consistent. The index by itself gives neither the direction of the phase offset nor a significance test.

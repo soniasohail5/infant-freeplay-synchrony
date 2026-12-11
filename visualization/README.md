@@ -29,4 +29,4 @@ For another recording, pass `--video`, `--movement`, and `--keypoints`. Set `--f
 
 ![Dyad 25 recording in the combined viewer with WTC, WMS, joint selectors, and playback controls](../outputs/images/documentation/combined-viewer.png)
 
-The combined viewer paused at frame 2310 of dyad 25, showing WTC and MATLAB-mode WMS for the infant neck and parent right elbow.
+Dyad 25 is paused at frame 2310, about 84 seconds into the video. The selected infant neck and parent right elbow are marked in red and blue. The bottom-left heatmap shows WTC, and the bottom-right heatmap shows WMS in `matlab` mode. Both cursors track the frame slider. WTC uses a frequency-dependent neighborhood around that time, while WMS places its estimate at the right endpoint of the analysis window. The blank area to the right of each cursor has yet to be revealed by playback.

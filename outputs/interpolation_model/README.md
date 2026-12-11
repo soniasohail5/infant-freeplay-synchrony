@@ -25,4 +25,4 @@ Review the head-threshold curve in [images](../images/README.md) and inspect the
 
 ![Per-dyad summary showing accepted and rejected gaps, largest rejected gaps, and retained data](../images/documentation/interpolation-model.png)
 
-The plot produced from `interpolation_model_summary.xlsx`. The rows show infant and parent results for dyads with rejected gaps.
+The figure reads from `interpolation_model_summary.xlsx` and includes dyads with at least one rejected gap. Blue and red segments in the first column count accepted and rejected gaps. The next column shows each dyad’s longest rejected gap against the 12-frame reference. The green bars show retained duration, with labels in minutes and seconds, and the final blue bars show the share of retained frames that were interpolated. The horizontal bar panels sort their own rows, so match records by dyad ID when comparing columns.

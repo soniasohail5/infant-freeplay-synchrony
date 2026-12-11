@@ -21,4 +21,4 @@ Shared filesystem locations live in [paths.py](paths.py). Study assumptions and 
 
 ![Standalone WMS viewer opened with dyad 25 video and keypoints resolved through the catalog](../outputs/images/documentation/catalog-selected-viewer.png)
 
-The standalone WMS viewer opened with dyad 25. The video and extracted keypoint paths were resolved through the catalog.
+The standalone WMS viewer opened dyad 25 using the MP4 and extracted keypoint paths returned by the catalog selectors. The red marker identifies the selected infant joint and the blue marker identifies the selected parent joint. The frame slider sets the video time shown by the cursor in the heatmap below. This is an end-to-end example of using the catalog to load a matching recording and keypoint export.

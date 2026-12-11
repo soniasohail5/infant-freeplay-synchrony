@@ -21,4 +21,4 @@ Prepare participant-labelled keypoints for synchrony analysis. This stage identi
 
 ![Head-keypoint data loss versus the maximum interpolated gap for the project recordings](../../outputs/images/documentation/head-data-loss.png)
 
-Threshold sweep summary generated from the project’s head-keypoint workbook.
+This threshold sweep shows the effect of allowing longer gaps to be interpolated in the head-keypoint signal. Moving right allows more frames in a single gap to be filled, and moving down indicates less remaining data loss at the cohort median. The infant median drops from about 0.9% at five frames to zero at 21 frames. Use the per-dyad report alongside this curve to check which recordings still have gaps and how much interpolation each threshold requires.

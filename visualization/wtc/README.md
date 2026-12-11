@@ -35,4 +35,4 @@ Use the [combined viewer](../README.md) to inspect the same joint pair against t
 
 ![Dyad 25 head signals, cross-wavelet power, and wavelet coherence](../../outputs/images/documentation/wtc-heatmap.png)
 
-Output from `plot_wtc_xwt` using the processed infant and parent head signals for dyad 25.
+The top panel shows the processed head-position series for the infant and parent in dyad 25. The middle panel shows cross-wavelet power, which tracks shared power across time and frequency. The bottom panel shows normalized wavelet coherence on a 0–1 scale. Black contours mark the WTC significance threshold, and arrows show relative phase where plotted. The hatched region marks the cone-of-influence boundary’s edge-affected side, where recording boundaries make the wavelet estimates less reliable.

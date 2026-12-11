@@ -21,4 +21,4 @@ Keep participant IDs consistent across frame detections and apply manually verif
 
 ![Corrected infant head trajectory for dyad 40 around a logged swap interval](../../outputs/images/documentation/labelling-swap-review.png)
 
-The identity-correction script’s review plot using dyad 40’s original and swapped keypoint exports.
+The blue line shows the corrected vertical position of the infant’s head in dyad 40 across frames 5115–5273. The review script plots only the corrected series and adds a 10-unit display offset. A break in the trace marks samples without a plotted value. Use the abrupt changes around frames 5190–5220 to identify frames to review against the video and the swap log.
