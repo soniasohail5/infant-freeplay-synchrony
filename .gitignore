@@ -19,6 +19,9 @@ Thumbs.db
 .idea/
 tf219/
 
+# Project materials (only for Codex context)
+research documentation/
+
 # Additional files to ignore
 allfiles.txt
 gap_duration_histogram.png
@@ -48,8 +51,6 @@ dyad_25_wtc_Head.png
 dyad_25_wtc_Left Elbow.png
 .gitignore
 dyad_25_wtc_Left Shoulder.png
-.gitignore
-.gitignore
 dyad_25_wtc_Right Shoulder.png
 average_wtc_phase_1.png
 average_wtc_phase_2.png
