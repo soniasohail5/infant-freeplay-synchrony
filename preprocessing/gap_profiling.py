@@ -2,8 +2,8 @@ import os
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
-from preprocessing.signal_postprocessing import replace_missing
-from preprocessing.signal_plotting import find_missing_segments_indices
+from preprocessing.filtering_interpolation.signal_postprocessing import replace_missing
+from preprocessing.filtering_interpolation.signal_plotting import find_missing_segments_indices
 from preprocessing.data_loss_histogram import load_gap_data
 from preprocessing.settings import (
     DYAD_NUMBER_COLUMN,

@@ -4,9 +4,9 @@ import pandas as pd
 import scipy.io as sio
 import matplotlib.pyplot as plt
 from preprocessing.missing_gaps_stats import import_data, get_video_name, get_dyad_number
-from preprocessing.interpolation_threshold_plotting import find_interpolated_gaps_by_gap_size
-from preprocessing.signal_postprocessing import replace_missing
-from preprocessing.signal_plotting import find_missing_segments_indices
+from preprocessing.filtering_interpolation.interpolation_threshold_plotting import find_interpolated_gaps_by_gap_size
+from preprocessing.filtering_interpolation.signal_postprocessing import replace_missing
+from preprocessing.filtering_interpolation.signal_plotting import find_missing_segments_indices
 from config.settings import VIDEO_DURATION_SECONDS as VIDEO_DURATION
 from preprocessing.settings import GAP_THRESHOLD_FRAMES
 

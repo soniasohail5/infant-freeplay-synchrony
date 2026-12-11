@@ -10,7 +10,7 @@ from matplotlib.widgets import Slider, Button
 import cv2
 import scipy.io as sio
 from scipy import signal
-from preprocessing.signal_postprocessing import linear_interp, spline_interp, movmad_filter
+from preprocessing.filtering_interpolation.signal_postprocessing import linear_interp, spline_interp, movmad_filter
 from config.settings import NOMINAL_FPS
 from preprocessing.settings import MEDIAN_FILTER_WINDOW
 from visualization.settings import FFMPEG_PATH, JOINT_EDGES, KEYPOINTS_PATH, VIDEO_PATH

@@ -4,8 +4,8 @@ import math
 import numpy as np
 import pandas as pd
 import scipy.io as sio
-from preprocessing.signal_plotting import find_missing_segments_indices
-from preprocessing.signal_postprocessing import replace_missing
+from preprocessing.filtering_interpolation.signal_plotting import find_missing_segments_indices
+from preprocessing.filtering_interpolation.signal_postprocessing import replace_missing
 from config.paths import EXTRACTED_2D_DIR
 from config.settings import HEAD_JOINT_INDEX, NOMINAL_FPS, VIDEO_DURATION_SECONDS as VIDEO_DURATION
 from preprocessing.settings import (

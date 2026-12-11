@@ -7,7 +7,7 @@ import cv2
 import scipy.io as sio
 from scipy import signal
 import scipy.interpolate as interp
-from preprocessing.signal_postprocessing import linear_interp
+from preprocessing.filtering_interpolation.signal_postprocessing import linear_interp
 from config.paths import EXTRACTED_2D_DIR
 from config.settings import JOINT_GROUPS, NOMINAL_FPS
 from visualization.settings import FFMPEG_PATH, JOINT_EDGES

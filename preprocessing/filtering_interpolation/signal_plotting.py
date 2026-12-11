@@ -6,7 +6,7 @@ import scipy.io as sio
 import scipy.signal as signal 
 from scipy.interpolate import CubicSpline
 from itertools import groupby
-from preprocessing.signal_postprocessing import replace_missing, butterworth_filter, movmad_filter, linear_interp, lin_interp_threshold
+from preprocessing.filtering_interpolation.signal_postprocessing import replace_missing, butterworth_filter, movmad_filter, linear_interp, lin_interp_threshold
 from config.paths import EXTRACTED_2D_DIR
 from config.settings import HEAD_JOINT_INDEX, NOMINAL_FPS
 from preprocessing.settings import BASE_EXCLUDED_DYADS as excluded_dyads, GAP_THRESHOLD_FRAMES

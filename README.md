@@ -8,7 +8,7 @@ See the [output overview](outputs/README.md) for the reports and figures generat
 | Directory | Contents |
 | --- | --- |
 | [`config/`](config/README.md) | Video catalog, dyad file selection, and the local keypoint swapping log |
-| [`preprocessing/`](preprocessing/README.md) | Keypoint extraction and cleanup, filtering, interpolation, and data exploration |
+| [`preprocessing/`](preprocessing/README.md) | Keypoint extraction, [labelling](preprocessing/labelling/README.md), [filtering and interpolation](preprocessing/filtering_interpolation/README.md), and data exploration |
 | [`visualization/`](visualization/README.md) | Video and signal viewers, the combined WTC/WMS viewer, and shared NaN handling |
 | [`visualization/wtc/`](visualization/wtc/README.md) and [`visualization/wms/`](visualization/wms/README.md) | Metric-specific calculations, plots, and viewers |
 | [`outputs/data_gaps/`](outputs/data_gaps/README.md) | Missing-data workbooks |

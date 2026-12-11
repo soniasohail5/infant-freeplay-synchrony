@@ -2,9 +2,9 @@ import os
 import numpy as np
 import matplotlib.pyplot as plt
 from preprocessing.missing_gaps_stats import import_data
-from preprocessing.interpolation_threshold import get_file_path
-from preprocessing.signal_postprocessing import replace_missing       
-from preprocessing.signal_plotting import find_missing_segments_indices 
+from preprocessing.filtering_interpolation.interpolation_threshold import get_file_path
+from preprocessing.filtering_interpolation.signal_postprocessing import replace_missing       
+from preprocessing.filtering_interpolation.signal_plotting import find_missing_segments_indices 
 from config.settings import HEAD_JOINT_INDEX
 from config.paths import EXTRACTED_2D_DIR
 from preprocessing.settings import THRESHOLD_SWEEP_STOP

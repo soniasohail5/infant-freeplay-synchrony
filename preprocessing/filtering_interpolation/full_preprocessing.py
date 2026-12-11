@@ -3,7 +3,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 import scipy.io as sio
 from preprocessing.missing_gaps_stats import import_data, get_dyad_number
-from preprocessing.signal_postprocessing import replace_missing, lin_interp_threshold, movmad_filter
+from preprocessing.filtering_interpolation.signal_postprocessing import replace_missing, lin_interp_threshold, movmad_filter
 from config.paths import EXTRACTED_2D_DIR, PROCESSED_2D_DIR as dst_dir
 from config.settings import DESIRED_JOINT_INDICES, SKELETON_JOINT_COUNT
 from preprocessing.settings import (

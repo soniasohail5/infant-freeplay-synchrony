@@ -4,10 +4,10 @@ import numpy as np
 import pandas as pd
 import scipy.io as sio
 import matplotlib.pyplot as plt
-from preprocessing.signal_postprocessing import replace_missing
+from preprocessing.filtering_interpolation.signal_postprocessing import replace_missing
 from itertools import chain
 from preprocessing.missing_gaps_stats import import_data
-from preprocessing.signal_postprocessing import lin_interp_threshold
+from preprocessing.filtering_interpolation.signal_postprocessing import lin_interp_threshold
 
 from config.paths import SWAPPING_LOG_PATH
 from config.settings import SKELETON_JOINT_COUNT

@@ -1,6 +1,6 @@
 # Configuration and data selection
 
-Use this folder to look up a dyad's source video and extracted keypoint files. The [video catalog](video_info.json) records dyad IDs, video basenames, frame rates in Hz, and keypoint basenames where available. The local label-swapping CSV supplies manual corrections to [fix_mislabelling.py](../preprocessing/fix_mislabelling.py).
+Use this folder to look up a dyad's source video and extracted keypoint files. The [video catalog](video_info.json) records dyad IDs, video basenames, frame rates in Hz, and keypoint basenames where available. The local label-swapping CSV supplies manual corrections to [fix_mislabelling.py](../preprocessing/labelling/fix_mislabelling.py).
 
 Shared filesystem locations live in [paths.py](paths.py). Study assumptions and the joint map live in [settings.py](settings.py).
 

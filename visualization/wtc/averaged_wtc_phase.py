@@ -4,7 +4,7 @@ import matplotlib.pyplot as plt
 from scipy.stats import circmean
 from itertools import product
 from visualization.wtc.single_dyad_wtc_analysis import load_data_mat, compute_wtc
-from preprocessing.signal_postprocessing import find_missing_segments_indices
+from preprocessing.filtering_interpolation.signal_postprocessing import find_missing_segments_indices
 from numpy.lib.stride_tricks import sliding_window_view
 
 from config.paths import IMAGES_DIR
