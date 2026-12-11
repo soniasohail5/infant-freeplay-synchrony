@@ -3,9 +3,7 @@
 import json
 from pathlib import Path
 
-from config.paths import CONFIG_DIR
-
-VIDEO_INFO_PATH = CONFIG_DIR / "video_info.json"
+from config.paths import VIDEO_INFO_PATH
 
 
 def _get_file_path(dyad_number: int, folder_path: str, field: str, extension: str) -> str:

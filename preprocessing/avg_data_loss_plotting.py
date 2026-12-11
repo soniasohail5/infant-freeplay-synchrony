@@ -3,7 +3,15 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import matplotlib.ticker as ticker
 
-from config.paths import IMAGES_DIR, INTERPOLATION_MODEL_DIR
+from config.paths import IMAGES_DIR
+from preprocessing.settings import (
+    AGGREGATED_INFANT_SHEET,
+    AGGREGATED_PARENT_SHEET,
+    FIGURE_DPI,
+    INFANT_COLOR,
+    INTERPOLATION_THRESHOLD_WORKBOOK as EXCEL_PATH,
+    PARENT_COLOR,
+)
 
 # Plots the mean data loss percentage against gap size threshold for infant and parent,
 # averaged across all videos in the dataset, to identify the inflection point in the curve
@@ -14,13 +22,9 @@ from config.paths import IMAGES_DIR, INTERPOLATION_MODEL_DIR
 
 # PLOT PARAMETERS
 THRESHOLD_MARKERS = [11, 13, 20]    # candidate threshold values to mark with vertical lines
-INFANT_COLOR = "#2196F3"               # blue for infant
-PARENT_COLOR = "#F44336"               # red for parent
 SHADE_ALPHA = 0.15                     # opacity for the SD shaded band
 MARKER_COLOR = "#888888"               # grey for vertical threshold marker lines
-FIGURE_DPI = 150
 
-EXCEL_PATH = INTERPOLATION_MODEL_DIR / "interpolation_data_loss_head.xlsx"
 OUTPUT_PATH = IMAGES_DIR / "median_data_loss_curve_head.png"
 INFLECTION_CUTOFF = 0.3            # minimum drop in data loss % per frame to consider meaningful for inflection point
 
@@ -30,8 +34,8 @@ def load_aggregated_summary(excel_path):
         # Input: string for the path to the Excel file produced by data_loss.py
         # Output: two pandas DataFrames for infant and parent aggregated summaries
 
-    infant_df = pd.read_excel(excel_path, sheet_name="Aggregated Summary (Infant)")
-    parent_df = pd.read_excel(excel_path, sheet_name="Aggregated Summary (Parent)")
+    infant_df = pd.read_excel(excel_path, sheet_name=AGGREGATED_INFANT_SHEET)
+    parent_df = pd.read_excel(excel_path, sheet_name=AGGREGATED_PARENT_SHEET)
 
     return infant_df, parent_df
 

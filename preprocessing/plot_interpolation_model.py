@@ -2,7 +2,18 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
-from config.paths import IMAGES_DIR, INTERPOLATION_MODEL_DIR
+from config.paths import IMAGES_DIR
+from config.settings import NOMINAL_FPS as FPS
+from preprocessing.settings import (
+    FIGURE_DPI,
+    GAP_THRESHOLD_FRAMES,
+    INFANT_COLOR as ACCEPTED_COLOR,
+    INTERPOLATION_SUMMARY_INFANT_SHEET,
+    INTERPOLATION_SUMMARY_PARENT_SHEET,
+    INTERPOLATION_SUMMARY_WORKBOOK as EXCEL_PATH,
+    PARENT_COLOR as REJECTED_COLOR,
+    THRESHOLD_COLOR,
+)
 
 # Plots a 2x4 figure modelling the performance of thresholded linear interpolation per video,
 # used to identify dyads that may need to be excluded from the dataset.
@@ -19,19 +30,11 @@ from config.paths import IMAGES_DIR, INTERPOLATION_MODEL_DIR
     # remaining_duration_pct, remaining_duration_seconds, largest_gap_rejected, remaining_interpolated_pct
 
 # PLOT PARAMETERS
-GAP_THRESHOLD_FRAMES = 12               # threshold used for interpolation (for reference line annotation)
-FPS = 30                                # frame rate for converting frames to seconds
-VIDEO_DURATION_SECONDS = 240            # expected video duration in seconds (4 minutes)
 
-ACCEPTED_COLOR = "#2196F3"             # blue for accepted gaps
-REJECTED_COLOR = "#F44336"             # red for rejected gaps
 LARGEST_GAP_COLOR = "#E65100"          # dark orange for largest rejected gap bars
 PRESERVED_COLOR = "#43A047"            # green for preserved duration bars
 INTERPOLATED_PCT_COLOR = "#1565C0"     # dark blue for interpolated percentage bars
-THRESHOLD_COLOR = "#333333"            # dark grey for threshold reference lines
-FIGURE_DPI = 150
 
-EXCEL_PATH = INTERPOLATION_MODEL_DIR / "interpolation_model_summary.xlsx"
 OUTPUT_PATH = IMAGES_DIR / "interpolation_model_per_video.png"
 
 
@@ -40,8 +43,8 @@ def load_summary_data(excel_path):
         # Input: string for the path to the Excel file produced by interpolation_model.py
         # Output: two pandas DataFrames for infant and parent interpolation summaries
 
-    infant_df = pd.read_excel(excel_path, sheet_name="Infant")
-    parent_df = pd.read_excel(excel_path, sheet_name="Parent")
+    infant_df = pd.read_excel(excel_path, sheet_name=INTERPOLATION_SUMMARY_INFANT_SHEET)
+    parent_df = pd.read_excel(excel_path, sheet_name=INTERPOLATION_SUMMARY_PARENT_SHEET)
 
     return infant_df, parent_df
 

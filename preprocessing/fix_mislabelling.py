@@ -9,11 +9,11 @@ from itertools import chain
 from preprocessing.missing_gaps_stats import import_data
 from preprocessing.signal_postprocessing import lin_interp_threshold
 
-from config.paths import CONFIG_DIR
+from config.paths import SWAPPING_LOG_PATH
+from config.paths import EXTRACTED_2D_DIR, SWAPPED_2D_DIR as dst_dir
+from preprocessing.settings import DYAD_NUMBER_COLUMN, GAP_THRESHOLD_FRAMES
 
-keypoints_folder = '/mnt/c/3HYPER FREEPLAY DV METRABS/MATLAB Keypoints 2/2D Keypoints'
-dyad_mislabelling_list = CONFIG_DIR / "3HYPER Joint Keypoint Label Swapping Log.csv"
-dst_dir = '/mnt/c/3HYPER FREEPLAY DV METRABS/MATLAB Keypoints 2/2D Keypoints Swapped'
+keypoints_folder = EXTRACTED_2D_DIR
 
 def import_unknown_detection_keypoints(list_of_unique_dyads, keypoints_path):
     unknown_detection_keypoints_collection = {}
@@ -84,7 +84,7 @@ def swap_keypoints(data_1, data_2, indices_list):
     return swapped_data_1, swapped_data_2
 
 def find_all_swap_indices(swap_log_df, dyad_number):
-    dyad_swap_log_df = swap_log_df[swap_log_df['Dyad Number'] == dyad_number]
+    dyad_swap_log_df = swap_log_df[swap_log_df[DYAD_NUMBER_COLUMN] == dyad_number]
     dyad_swap_log_df_filtered = dyad_swap_log_df[swap_log_df.loc[dyad_swap_log_df.index, 'Notes'].fillna('').astype(str).str.strip() == ''] # only filter sections with no additional notes 
     
     list_swap_indices = []
@@ -96,7 +96,7 @@ def find_all_swap_indices(swap_log_df, dyad_number):
     return list_swap_indices
 
 def get_swap_type_list(swap_log_df, dyad_number):
-    dyad_swap_log_df = swap_log_df[swap_log_df['Dyad Number'] == dyad_number]
+    dyad_swap_log_df = swap_log_df[swap_log_df[DYAD_NUMBER_COLUMN] == dyad_number]
     swap_type_list = dyad_swap_log_df['Swap Type']
     
     return list(swap_type_list)
@@ -138,7 +138,7 @@ def main():
     selected_dyads = [40]
     selected_dyad_keypoints = import_select_participants(selected_dyads, keypoints_folder)
     unknown_detection_keypoints = import_unknown_detection_keypoints(selected_dyads, keypoints_folder)
-    swap_log = pd.read_csv(dyad_mislabelling_list)
+    swap_log = pd.read_csv(SWAPPING_LOG_PATH)
     
     for (dyad, unknown_detection) in zip(selected_dyad_keypoints, unknown_detection_keypoints):
         original_infant_selected_dyad_keypoints = copy.deepcopy(selected_dyad_keypoints[dyad]["infant"])
@@ -152,8 +152,8 @@ def main():
         for joint in range(24):
             for coordinate in range(2):
                 # Get original keypoint data
-                infant_signal, _ = replace_missing(lin_interp_threshold(selected_dyad_keypoints[dyad]["infant"][joint, coordinate, :], 12))
-                parent_signal, _ = replace_missing(lin_interp_threshold(selected_dyad_keypoints[dyad]["parent"][joint, coordinate, :], 12))
+                infant_signal, _ = replace_missing(lin_interp_threshold(selected_dyad_keypoints[dyad]["infant"][joint, coordinate, :], GAP_THRESHOLD_FRAMES))
+                parent_signal, _ = replace_missing(lin_interp_threshold(selected_dyad_keypoints[dyad]["parent"][joint, coordinate, :], GAP_THRESHOLD_FRAMES))
                 unknown_signal, _ = replace_missing(unknown_detection_keypoints[unknown_detection][joint, coordinate, :])
                 
                 # Swap keypoints at necessary indices

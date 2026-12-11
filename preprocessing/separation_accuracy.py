@@ -1,8 +1,9 @@
 import os
 import json
 import numpy as np
+from config.paths import METRABS_ROOT
 
-folder_dir = "/mnt/c/3HYPER FREEPLAY DV METRABS/Processed Data"
+folder_dir = f"{METRABS_ROOT}/Processed Data"
 threshold = 40.0  # pixels allowed deviation for pelvis
 pelvis_index = 1  # SMPL_24 pelvis keypoint index (0-based)
 min_ids = 2  # minimum number of persons for reference frame

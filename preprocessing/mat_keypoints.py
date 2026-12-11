@@ -2,15 +2,16 @@ import numpy as np
 import scipy.io as sio
 import os
 import json
+from config.paths import EXTRACTED_2D_DIR, EXTRACTED_3D_DIR as dst_dir_3d
+from config.settings import SKELETON_JOINT_COUNT
+from preprocessing.settings import PROCESSED_FRAMES_DIR as folder_dir
 
 # Folder directory
-folder_dir = "/mnt/c/3HYPER FREEPLAY DV METRABS/Processed Data 2"
-dst_dir_2d = "/mnt/c/3HYPER FREEPLAY DV METRABS/MATLAB Keypoints 2/2D Keypoints"
-dst_dir_3d = "/mnt/c/3HYPER FREEPLAY DV METRABS/MATLAB Keypoints 2/3D Keypoints"
+dst_dir_2d = EXTRACTED_2D_DIR
 
 # Define the empty frame (24 keypoints, 2D, 3D)
-empty_frame_3d = np.zeros((24, 3))
-empty_frame_2d = np.zeros((24, 2))
+empty_frame_3d = np.zeros((SKELETON_JOINT_COUNT, 3))
+empty_frame_2d = np.zeros((SKELETON_JOINT_COUNT, 2))
 
 # Lists to hold keypoints over time
 person_0_sequence = []
@@ -39,7 +40,7 @@ for folder in sorted(os.listdir(folder_dir))[-2:]:
         for person in dyad_info.get("people", []):
             person_id = person.get("person_id")
             if person_id in frame_keypoints:
-                keypoints = np.array(person["poses2d"]).reshape(24, 2)
+                keypoints = np.array(person["poses2d"]).reshape(SKELETON_JOINT_COUNT, 2)
                 frame_keypoints[person_id] = keypoints
             else:
                 print(f"Warning: Unexpected person_id {person_id} in {file}")

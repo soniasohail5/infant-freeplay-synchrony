@@ -8,8 +8,14 @@ from preprocessing.interpolation_threshold_plotting import find_interpolated_gap
 from preprocessing.signal_postprocessing import replace_missing
 from preprocessing.signal_plotting import find_missing_segments_indices
 from preprocessing.interpolation_model_functions import calculate_num_interpolated_gaps, calculate_largest_gap_not_interpolated, calculate_remaining_duration_pct, calculate_remaining_interpolated_pct, calculate_remaining_duration_seconds
+from config.paths import EXTRACTED_2D_DIR
+from preprocessing.settings import (
+    GAP_THRESHOLD_FRAMES,
+    INTERPOLATION_SUMMARY_INFANT_SHEET,
+    INTERPOLATION_SUMMARY_PARENT_SHEET,
+    INTERPOLATION_SUMMARY_WORKBOOK,
+)
 
-from config.paths import INTERPOLATION_MODEL_DIR
 
 '''
 Models the performance of thresholded linear interpolation by extracting and analyzing the following metrics:
@@ -22,10 +28,9 @@ Models the performance of thresholded linear interpolation by extracting and ana
 Provides some clues as to what dyads can be excluded from the dataset as a result of not having enough data to obtain meaningful results from
 '''
 
-GAP_THRESHOLD_FRAMES = 12
 
 def main():
-    folder_path = '/mnt/c/3HYPER FREEPLAY DV METRABS/MATLAB Keypoints 2/2D Keypoints/'
+    folder_path = EXTRACTED_2D_DIR
     
     # Initialize empty summary sheets for each subject
     infant_interpolation_summary = {
@@ -115,9 +120,9 @@ def main():
     parent_interpolation_per_video_df = pd.DataFrame(parent_interpolation_summary)
 
     # Write dataframes into an excel sheet 
-    with pd.ExcelWriter(INTERPOLATION_MODEL_DIR / "interpolation_model_summary.xlsx") as writer:
-        infant_interpolation_per_video_df.to_excel(writer, sheet_name='Infant', index=False)
-        parent_interpolation_per_video_df.to_excel(writer, sheet_name='Parent', index=False)
+    with pd.ExcelWriter(INTERPOLATION_SUMMARY_WORKBOOK) as writer:
+        infant_interpolation_per_video_df.to_excel(writer, sheet_name=INTERPOLATION_SUMMARY_INFANT_SHEET, index=False)
+        parent_interpolation_per_video_df.to_excel(writer, sheet_name=INTERPOLATION_SUMMARY_PARENT_SHEET, index=False)
 
 if __name__ == "__main__":    
     main()

@@ -4,8 +4,15 @@ import pandas as pd
 from preprocessing.missing_gaps_stats import import_data
 from preprocessing.signal_postprocessing import replace_missing
 from preprocessing.signal_plotting import find_missing_segments_indices
+from config.paths import EXTRACTED_2D_DIR
+from config.settings import JOINT_TO_INDEX
+from preprocessing.settings import (
+    AGGREGATED_INFANT_SHEET,
+    AGGREGATED_PARENT_SHEET,
+    INTERPOLATION_THRESHOLD_WORKBOOK,
+    THRESHOLD_SWEEP_STOP,
+)
 
-from config.paths import INTERPOLATION_MODEL_DIR
 
 # Calculates data loss and recovery percentages for the head keypoint based only on gap size threshold,
 # averaged across all videos in the dataset.
@@ -15,9 +22,9 @@ from config.paths import INTERPOLATION_MODEL_DIR
 
 # Array shape contract from MeTRABS: (joints, 2, frames) — transposed to (frames,) for the head signal
 
-HEAD_JOINT_INDEX = 15                           # index of the head keypoint in the MeTRABS skeleton
-GAP_THRESHOLDS = np.arange(5, 31).tolist()      # gap size thresholds to sweep (1 to 15 frames)
-FOLDER_PATH = "/mnt/c/3HYPER FREEPLAY DV METRABS/MATLAB Keypoints 2/2D Keypoints/"
+HEAD_JOINT_INDEX = JOINT_TO_INDEX["Head"]                           # index of the head keypoint in the MeTRABS skeleton
+GAP_THRESHOLDS = np.arange(5, THRESHOLD_SWEEP_STOP).tolist()      # gap size thresholds to sweep (1 to 15 frames)
+FOLDER_PATH = EXTRACTED_2D_DIR
 
 def get_file_path(folder_path, dyad_number):
     # Constructs the full file path for a given dyad number with zero-padded formatting
@@ -150,8 +157,8 @@ def save_results_to_excel(results_df, aggregated_df, output_path):
     with pd.ExcelWriter(output_path, engine="openpyxl") as writer:
         infant_df.to_excel(writer, sheet_name="Per-Dyad (Infant)", index=False)
         parent_df.to_excel(writer, sheet_name="Per-Dyad (Parent)", index=False)
-        infant_aggregated_df.to_excel(writer, sheet_name="Aggregated Summary (Infant)", index=False)
-        parent_aggregated_df.to_excel(writer, sheet_name="Aggregated Summary (Parent)", index=False)
+        infant_aggregated_df.to_excel(writer, sheet_name=AGGREGATED_INFANT_SHEET, index=False)
+        parent_aggregated_df.to_excel(writer, sheet_name=AGGREGATED_PARENT_SHEET, index=False)
 
     print(f"Results saved to {output_path}")
 
@@ -252,7 +259,7 @@ def main():
     results_df = pd.DataFrame(all_records)
     results_df = results_df[["file", "subject", "gap_threshold", "total_frames", "total_missing_frames",
                               "interpolated_frames", "dropped_frames", "data_loss_pct", "recovery_pct"]]
-    save_results_to_excel(results_df, aggregated_df, INTERPOLATION_MODEL_DIR / "interpolation_data_loss_head.xlsx")
+    save_results_to_excel(results_df, aggregated_df, INTERPOLATION_THRESHOLD_WORKBOOK)
 
 
 if __name__ == "__main__":

@@ -4,12 +4,17 @@ import matplotlib.pyplot as plt
 import scipy.io as sio
 from preprocessing.missing_gaps_stats import import_data, get_dyad_number
 from preprocessing.signal_postprocessing import replace_missing, lin_interp_threshold, movmad_filter
+from config.paths import EXTRACTED_2D_DIR, PROCESSED_2D_DIR as dst_dir
+from config.settings import DESIRED_JOINT_INDICES, SKELETON_JOINT_COUNT
+from preprocessing.settings import (
+    BASE_EXCLUDED_DYADS,
+    GAP_THRESHOLD_FRAMES,
+    MEDIAN_FILTER_WINDOW,
+)
 
 # Cleaning and interpolating signals for all dyads except excluded ones
-GAP_THRESHOLD_FRAMES = 12
-keypoints_dir = "/mnt/c/3HYPER FREEPLAY DV METRABS/MATLAB Keypoints 2/2D Keypoints"
-dst_dir = "/mnt/c/3HYPER FREEPLAY DV METRABs/MATLAB Keypoints 2/2D Keypoints Processed"
-excluded_dyads = [57, 76, 78, 112, 108]
+keypoints_dir = EXTRACTED_2D_DIR
+excluded_dyads = (*BASE_EXCLUDED_DYADS, 108)
 
 def save_keypoints_in_mat(dyad_number, processed_infant_data, processed_parent_data, destination_folder_path):
     # Prepare file path for saving
@@ -73,10 +78,10 @@ def main():
         infant_intermediate_keypoints = np.ones_like(infant_keypoints)
         parent_intermediate_keypoints = np.ones_like(parent_keypoints)
         
-        infant_modified_keypoints = np.zeros((24, infant_max_frames))
-        parent_modified_keypoints = np.zeros((24, parent_max_frames))
+        infant_modified_keypoints = np.zeros((SKELETON_JOINT_COUNT, infant_max_frames))
+        parent_modified_keypoints = np.zeros((SKELETON_JOINT_COUNT, parent_max_frames))
         
-        for joint in range(12, 20):
+        for joint in DESIRED_JOINT_INDICES:
             for coordinate in range(2):
                 infant_original_signal = infant_keypoints[joint, coordinate, :]
                 parent_original_signal = parent_keypoints[joint, coordinate, :]
@@ -92,8 +97,8 @@ def main():
                 
                 # Median filtering 
                 print("Filtering keypoints with median filtering .....")
-                infant_intermediate_keypoints[joint, coordinate, :] = movmad_filter(infant_interpolated_signal, 30)
-                parent_intermediate_keypoints[joint, coordinate, :] = movmad_filter(parent_interpolated_signal, 30)
+                infant_intermediate_keypoints[joint, coordinate, :] = movmad_filter(infant_interpolated_signal, MEDIAN_FILTER_WINDOW)
+                parent_intermediate_keypoints[joint, coordinate, :] = movmad_filter(parent_interpolated_signal, MEDIAN_FILTER_WINDOW)
                 
                 
                 # Plot signal for verification

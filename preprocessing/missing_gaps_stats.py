@@ -6,10 +6,17 @@ import pandas as pd
 import scipy.io as sio
 from preprocessing.signal_plotting import find_missing_segments_indices
 from preprocessing.signal_postprocessing import replace_missing
+from config.paths import EXTRACTED_2D_DIR
+from config.settings import NOMINAL_FPS, VIDEO_DURATION_SECONDS as VIDEO_DURATION
+from preprocessing.settings import (
+    DYAD_NUMBER_COLUMN,
+    GAP_DURATION_COLUMN,
+    GAP_INFANT_SHEET,
+    GAP_PARENT_SHEET,
+    GAP_WORKBOOK,
+)
 
-from config.paths import DATA_GAPS_DIR
 
-VIDEO_DURATION = 240
 JOINT_NAMES = ["Head"]
 JOINT_INDICES = [16]
 CLUSTER_THRESHOLD_FRAMES = 30 
@@ -243,16 +250,16 @@ def detect_gap_clusters(start_frames, end_frames, threshold, video_duration_in_f
     return clusters
 
 def main():
-    keypoints_path = "/mnt/c/3HYPER FREEPLAY DV METRABS/MATLAB Keypoints 2/2D Keypoints"
+    keypoints_path = EXTRACTED_2D_DIR
     row_num = 0 
 
     infant_masterfile_data = []
     parent_masterfile_data = []
     infant_cluster_data = []
     parent_cluster_data = []
-    masterfile_columns = ['Dyad Number', 'Video Name', 'Video Duration (Frames)', 'Video Duration (Minutes)', 'Joint Name', '# of Missing Data Gaps', 'Gap Duration (Frames)', 
+    masterfile_columns = [DYAD_NUMBER_COLUMN, 'Video Name', 'Video Duration (Frames)', 'Video Duration (Minutes)', 'Joint Name', '# of Missing Data Gaps', GAP_DURATION_COLUMN, 
                           'Gap Duration (Minutes)', 'Gap Start Frame', 'Gap End Frame', 'Gap Start Time (Minutes)', 'Gap End Time (Minutes)'] 
-    fs = 30 # the specific FPS value for the video can be found but this would require the video path as well
+    fs = NOMINAL_FPS # the specific FPS value for the video can be found but this would require the video path as well
     
     for file in sorted(os.listdir(keypoints_path)):
 
@@ -348,10 +355,10 @@ def main():
     # infant_cluster_df = pd.DataFrame(infant_cluster_data, columns=cluster_columns)
     # parent_cluster_df = pd.DataFrame(parent_cluster_data, columns=cluster_columns)
     
-    masterfile_path = DATA_GAPS_DIR / "3HYPER Joint Keypoint Missing Data Gap MasterFile 5.xlsx"
+    masterfile_path = GAP_WORKBOOK
     with pd.ExcelWriter(masterfile_path, engine='openpyxl') as writer:
-        infant_masterfile_df.to_excel(writer, sheet_name='Gap (Infant)', index=False)
-        parent_masterfile_df.to_excel(writer, sheet_name='Gap (Parent)', index=False)
+        infant_masterfile_df.to_excel(writer, sheet_name=GAP_INFANT_SHEET, index=False)
+        parent_masterfile_df.to_excel(writer, sheet_name=GAP_PARENT_SHEET, index=False)
         # infant_cluster_df.to_excel(writer, sheet_name='Cluster (Infant)', index=False)
         # parent_cluster_df.to_excel(writer, sheet_name='Cluster (Parent)', index=False)
         

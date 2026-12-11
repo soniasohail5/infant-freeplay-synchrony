@@ -5,14 +5,19 @@ import os
 import tensorflow as tf
 import json
 import tensorflow_hub as hub
+from config.paths import DV_VIDEO_DIR, METRABS_ROOT
+from config.settings import (
+    NOMINAL_FPS as fps,
+    SKELETON_NAME,
+    VIDEO_DURATION_SECONDS as video_duration,
+)
+from preprocessing.settings import METRABS_MODEL_URL
 
 # Folder directories for video frame extraction
 
 # folder_dir = "/mnt/myd/JIM HALPERT BACKUP/3HYPER/3HYPER Video Data/3HYPER FREEPLAY DV AVI"
 # dst_dir = "/mnt/myd/JIM HALPERT BACKUP/3HYPER/3HYPER Video Data/3HYPER FREEPLAY DV AVI/extracted frames"
 
-video_duration = 240 # time of video in seconds
-fps = 30
 
 def visualize_matplotlib(image, pred, joint_names, joint_edges, save_filepath):
     detections, poses3d, poses2d = pred['boxes'], pred['poses3d'], pred['poses2d']
@@ -93,14 +98,14 @@ for file in sorted(os.listdir(folder_dir))[19:]:
 # Import MeTRABs model
 
 print("Loading model ....")
-model = hub.load('https://bit.ly/metrabs_l')
-skeleton = 'smpl_24'
+model = hub.load(METRABS_MODEL_URL)
+skeleton = SKELETON_NAME
 joint_names = model.per_skeleton_joint_names[skeleton].numpy().astype(str)
 joint_edges = model.per_skeleton_joint_edges[skeleton].numpy()
 frame_counter = 0
 
-folder_path = "/mnt/e/IN-PERSON EXPERIMENT RECORDINGS/3HYPER FREEPLAY/3HYPER DV FREEPLAY/avi/3HYPER FREEPLAY DV AVI/extracted frames"
-output_dir = "/mnt/c/3HYPER FREEPLAY DV METRABS"
+folder_path = f"{DV_VIDEO_DIR}/avi/3HYPER FREEPLAY DV AVI/extracted frames"
+output_dir = METRABS_ROOT
 
 for folder in sorted(os.listdir(folder_path)):
     print("Opening video folder ..." + folder)

@@ -3,6 +3,9 @@ import copy
 import json
 import numpy as np
 from scipy.optimize import linear_sum_assignment
+from config.paths import JOINT_EDGES_PATH, METRABS_ROOT
+from config.settings import SKELETON_JOINT_COUNT
+from preprocessing.settings import FRAME_EXPORT_PREFIX, TEST_FRAMES_DIR as new_folder_dir
 
 # Attempting frame tracking & labelling using a combination of metrics and the Hungarian assignment algorithm
 # Hungarian is only applied for frames with 3 detections
@@ -69,8 +72,8 @@ def two_detection_labeling(current_dyad_info, previous_person_0, previous_person
                 previous_frame = np.array(unknown_person)
                 
             try:
-                previous_frame = previous_frame.reshape(24, 3)
-                current_frame = current_frame.reshape(24, 3)
+                previous_frame = previous_frame.reshape(SKELETON_JOINT_COUNT, 3)
+                current_frame = current_frame.reshape(SKELETON_JOINT_COUNT, 3)
                 frame_distance = np.linalg.norm(current_frame[0, :] - previous_frame[0, :]) # use pelvis keypoint to track (most stable)
                 frame_distances.append(frame_distance)
 
@@ -137,18 +140,17 @@ def make_ids_consistent(dyad_info):
     return dyad_info
 
 # Directory
-folder_dir = "/mnt/c/3HYPER FREEPLAY DV METRABS/3HYPER.0"
-new_folder_dir = "/mnt/c/3HYPER FREEPLAY DV METRABS/Processed Data/Test"
+folder_dir = f"{METRABS_ROOT}/{FRAME_EXPORT_PREFIX}"
 
 # Joint connection map
-joint_edges = np.loadtxt("/mnt/c/metrabs joint connections/joint_edges.txt", dtype='int')
+joint_edges = np.loadtxt(JOINT_EDGES_PATH, dtype='int')
 
 # Enter Subject ID 
 subject_num = int(input("Enter Subject ID: "))
 
 # Create full folder path (frame)
 folder_path = folder_dir + str(subject_num) + " FREEPLAY DV EXTRACTED"
-folder_name = "3HYPER.0" + str(subject_num) + " FREEPLAY DV EXTRACTED"
+folder_name = FRAME_EXPORT_PREFIX + str(subject_num) + " FREEPLAY DV EXTRACTED"
 
 # Initialize lists for infant and parent (2 detection labeling)
 # Initialize list of frames for 3 detection labeling (collection of dyad_info)

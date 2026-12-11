@@ -3,7 +3,18 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import matplotlib.ticker as ticker
 
-from config.paths import DATA_GAPS_DIR, IMAGES_DIR
+from config.paths import IMAGES_DIR
+from preprocessing.settings import (
+    DYAD_NUMBER_COLUMN,
+    FIGURE_DPI,
+    GAP_DURATION_COLUMN,
+    GAP_INFANT_SHEET as INFANT_SHEET,
+    GAP_PARENT_SHEET as PARENT_SHEET,
+    GAP_WORKBOOK as EXCEL_PATH,
+    INFANT_COLOR,
+    PARENT_COLOR,
+    THRESHOLD_COLOR,
+)
 
 # Plots a histogram of all gap durations found across all videos for infant and parent,
 # to illustrate the distribution of missing data gaps and contextualise the threshold decision.
@@ -12,20 +23,11 @@ from config.paths import DATA_GAPS_DIR, IMAGES_DIR
 # Input file: excel sheet with two sheets — one for infant gaps, one for parent gaps
 
 # PLOT PARAMETERS
-GAP_DURATION_COLUMN = "Gap Duration (Frames)"      # column name for gap duration in frames
-DYAD_NUMBER_COLUMN = "Dyad Number"                 # column name for dyad number
 PROPOSED_THRESHOLD = 10                            # proposed interpolation threshold to mark on the plot
 X_AXIS_MAX = 60                               # maximum gap duration shown on x-axis (frames)
 BIN_WIDTH = 1                                      # width of each histogram bin in frames
 
-INFANT_COLOR = "#2196F3"                           # blue for infant
-PARENT_COLOR = "#F44336"                           # red for parent
-THRESHOLD_COLOR = "#333333"                        # dark grey for threshold marker
-FIGURE_DPI = 150
 
-EXCEL_PATH = DATA_GAPS_DIR / "3HYPER Joint Keypoint Missing Data Gap MasterFile 5.xlsx"
-INFANT_SHEET = "Gap (Infant)"
-PARENT_SHEET = "Gap (Parent)"
 OUTPUT_PATH = IMAGES_DIR / "gap_duration_histogram.png"
 
 

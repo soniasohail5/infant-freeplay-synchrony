@@ -3,6 +3,9 @@ import copy
 import json
 import numpy as np
 from scipy.optimize import linear_sum_assignment
+from config.paths import METRABS_ROOT
+from config.settings import SKELETON_JOINT_COUNT
+from preprocessing.settings import PROCESSED_FRAMES_DIR as new_folder_dir
 
 # Batch processing for tracking and labeling using frame differencing and the Hungarian assignment algorithm
 # Hungarian is only used for frames with 3+ detections
@@ -69,8 +72,8 @@ def two_detection_labeling(current_dyad_info, previous_person_0, previous_person
                 previous_frame = np.array(unknown_person)
                 
             try:
-                previous_frame = previous_frame.reshape(24, 3)
-                current_frame = current_frame.reshape(24, 3)
+                previous_frame = previous_frame.reshape(SKELETON_JOINT_COUNT, 3)
+                current_frame = current_frame.reshape(SKELETON_JOINT_COUNT, 3)
                 frame_distance = np.linalg.norm(current_frame[0, :] - previous_frame[0, :]) # use pelvis keypoint to track (most stable)
                 frame_distances.append(frame_distance)
 
@@ -137,8 +140,7 @@ def make_ids_consistent(dyad_info):
     return dyad_info
 
 # Directory
-folder_dir = "/mnt/c/3HYPER FREEPLAY DV METRABS/labelling 772026"
-new_folder_dir = "/mnt/c/3HYPER FREEPLAY DV METRABS/Processed Data 2"
+folder_dir = f"{METRABS_ROOT}/labelling 772026"
 
 for folder in sorted(os.listdir(folder_dir)):
    # Initialize lists for infant and parent (2 detection labeling)

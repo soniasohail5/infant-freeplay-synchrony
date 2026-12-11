@@ -7,10 +7,9 @@ from preprocessing.missing_gaps_stats import import_data, get_video_name, get_dy
 from preprocessing.interpolation_threshold_plotting import find_interpolated_gaps_by_gap_size
 from preprocessing.signal_postprocessing import replace_missing
 from preprocessing.signal_plotting import find_missing_segments_indices
+from config.settings import VIDEO_DURATION_SECONDS as VIDEO_DURATION
+from preprocessing.settings import GAP_THRESHOLD_FRAMES
 
-GAP_THRESHOLD_FRAMES = 12
-GAP_THRESHOLD_SECONDS = 0.4
-VIDEO_DURATION = 240
 
 def calculate_num_interpolated_gaps(keypoint_data):
     # Returns the number of gaps that would be filled by linear interpolation under the specified gap size threshold

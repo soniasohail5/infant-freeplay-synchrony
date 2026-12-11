@@ -7,6 +7,9 @@ import scipy.signal as signal
 from scipy.interpolate import CubicSpline
 from itertools import groupby
 from preprocessing.signal_postprocessing import replace_missing, butterworth_filter, movmad_filter, linear_interp, lin_interp_threshold
+from config.paths import EXTRACTED_2D_DIR
+from config.settings import NOMINAL_FPS
+from preprocessing.settings import BASE_EXCLUDED_DYADS as excluded_dyads, GAP_THRESHOLD_FRAMES
 
 # Plotting the signals (head, elbows, shoulders) from 20 randomly selected dyads 
 # Separate plots for x and y coordinates as well as for each filter (original vs filtered)
@@ -102,7 +105,7 @@ def padding_arrays(list_of_signals, max_shape):
         
     return padded_arrays
 
-keypoints_dir = "/mnt/c/3HYPER FREEPLAY DV METRABS/MATLAB Keypoints 2/2D Keypoints"
+keypoints_dir = EXTRACTED_2D_DIR
 global_infant_joint_movement = []
 global_parent_joint_movement = []
 
@@ -118,7 +121,6 @@ random_dyads = rand.sample(dyad_ids, 2)
 
 # Selecting sample dyads for filter testing 
 selected_dyads = [97]
-excluded_dyads = [57, 76, 78, 112]
 
 def main():
 
@@ -229,14 +231,14 @@ def main():
                     
                     max_frames = len(original_signal)
                     lininterp_signal = linear_interp(original_signal)
-                    lininterpthreshold_signal = lin_interp_threshold(original_signal, 12)
+                    lininterpthreshold_signal = lin_interp_threshold(original_signal, GAP_THRESHOLD_FRAMES)
                     # med_signal = movmad_filter(lininterp_signal, 30)
                     
                     demeaned_signal = lininterp_signal - np.mean(lininterp_signal)
                     original_rfft = np.fft.rfft(demeaned_signal)
                     original_rfreq = np.fft.rfftfreq(len(lininterp_signal), 1/fs)
                     
-                    filtered_signal = butterworth_filter(lininterp_signal, 4, cutoff, 30)
+                    filtered_signal = butterworth_filter(lininterp_signal, 4, cutoff, NOMINAL_FPS)
                     timestamps = np.arange(max_frames)
                     
                     demeaned_filtered = filtered_signal - np.mean(filtered_signal)
@@ -247,7 +249,7 @@ def main():
                     ax[0].set_title('Original Signal')
                     
                     ax[1].plot(timestamps, movmad_filter(lininterpthreshold_signal, 25), color='red')
-                    ax[1].set_title(f'Signal After Linear Interpolation w/ Threshold (f=12)')
+                    ax[1].set_title(f'Signal After Linear Interpolation w/ Threshold (f={GAP_THRESHOLD_FRAMES})')
 
                 plt.tight_layout()
                 plt.show()

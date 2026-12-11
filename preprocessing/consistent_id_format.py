@@ -1,8 +1,9 @@
 import os 
 import json
+from preprocessing.settings import FRAME_EXPORT_PREFIX, TEST_FRAMES_DIR
 
 # Directory
-folder_dir = "/mnt/c/3HYPER FREEPLAY DV METRABS/Processed Data/Test/3HYPER.0"
+folder_dir = f"{TEST_FRAMES_DIR}/{FRAME_EXPORT_PREFIX}"
 
 # Enter Subject ID 
 subject_num = int(input("Enter Subject ID: "))

@@ -4,6 +4,8 @@ import matplotlib.pyplot as plt
 from preprocessing.missing_gaps_stats import import_data
 from preprocessing.signal_postprocessing import replace_missing       
 from preprocessing.signal_plotting import find_missing_segments_indices 
+from config.paths import EXTRACTED_2D_DIR
+from preprocessing.settings import THRESHOLD_SWEEP_STOP
 
 '''
 This file analyzes the data loss incurred by applying thresholds on the maximum gap size and minimum number of known frames before and after a gap for developing an 
@@ -21,8 +23,8 @@ and calculates the percentage of data loss incurred for each joint under each th
 - figure that plots the data loss curve as a function of the gap size threshold and the known frame threshold (separate functions, focus only on the head keypoint, averaged across all videos)
 
 '''
-GAP_THRESHOLDS = np.arange(1, 31).tolist()     # max consecutive NaN frames allowed for interpolation
-KNOWN_THRESHOLDS = np.arange(1, 31).tolist()    # minimum number of known frames before and after a gap for interpolation
+GAP_THRESHOLDS = np.arange(1, THRESHOLD_SWEEP_STOP).tolist()     # max consecutive NaN frames allowed for interpolation
+KNOWN_THRESHOLDS = np.arange(1, THRESHOLD_SWEEP_STOP).tolist()    # minimum number of known frames before and after a gap for interpolation
 
 def count_total_missing_frames(keypoint_data):
     missing_gaps = find_missing_segments_indices(keypoint_data)
@@ -149,7 +151,7 @@ def plot_data_loss_curves(infant_gap_loss_percentages, infant_known_loss_percent
 
 def main():
     # Load your keypoint data
-    folder_path = "/mnt/c/3HYPER FREEPLAY DV METRABS/MATLAB Keypoints 2/2D Keypoints/"
+    folder_path = EXTRACTED_2D_DIR
     dyad_number = int(input("Enter dyad number: "))
     if dyad_number >= 100:
         file_path = folder_path + "3HYPER." + str(dyad_number) + " FREEPLAY DV EXTRACTED 2D Keypoints.mat"

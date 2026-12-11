@@ -6,6 +6,9 @@ import tensorflow as tf
 import json
 import tensorflow_hub as hub
 import cv2
+from config.paths import DV_VIDEO_DIR, METRABS_ROOT
+from config.settings import SKELETON_NAME, VIDEO_DURATION_SECONDS as video_duration
+from preprocessing.settings import METRABS_MODEL_URL
 
 os.environ['QT_QPA_PLATFORM_PLUGIN_PATH'] = '/home/infantresearch/tf219/tf219/lib/python3.12/site-packages/cv2/qt/plugins/platforms/libqxcb.so'
 
@@ -55,13 +58,12 @@ def visualize_matplotlib(image, pred, joint_names, joint_edges, save_filepath):
 def visualize(image, pred, joint_names, joint_edges, save_filepath):
         visualize_matplotlib(image, pred, joint_names, joint_edges, save_filepath)
         
-folder_dir = "/mnt/e/IN-PERSON EXPERIMENT RECORDINGS/3HYPER FREEPLAY/3HYPER DV FREEPLAY/keypoint extraction 7-7-2026"
-dst_dir = "/mnt/c/3HYPER FREEPLAY DV METRABS"
-video_duration = 240
+folder_dir = f"{DV_VIDEO_DIR}/keypoint extraction 7-7-2026"
+dst_dir = METRABS_ROOT
 
 print("Loading model ....")
-model = hub.load('https://bit.ly/metrabs_l')
-skeleton = 'smpl_24'
+model = hub.load(METRABS_MODEL_URL)
+skeleton = SKELETON_NAME
 joint_names = model.per_skeleton_joint_names[skeleton].numpy().astype(str)
 joint_edges = model.per_skeleton_joint_edges[skeleton].numpy()
 
