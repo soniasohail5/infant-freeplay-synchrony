@@ -6,7 +6,7 @@ import scipy.io as sio
 import scipy.signal as signal 
 from scipy.interpolate import CubicSpline
 from itertools import groupby
-from signal_postprocessing import replace_missing, butterworth_filter, movmad_filter, linear_interp, lin_interp_threshold
+from preprocessing.signal_postprocessing import replace_missing, butterworth_filter, movmad_filter, linear_interp, lin_interp_threshold
 
 # Plotting the signals (head, elbows, shoulders) from 20 randomly selected dyads 
 # Separate plots for x and y coordinates as well as for each filter (original vs filtered)

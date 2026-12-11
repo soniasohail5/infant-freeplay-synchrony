@@ -3,11 +3,13 @@ import numpy as np
 import pandas as pd
 import scipy.io as sio
 import matplotlib.pyplot as plt
-from missing_gaps_stats import import_data, get_video_name, get_dyad_number
-from interpolation_threshold_plotting import find_interpolated_gaps_by_gap_size
-from signal_postprocessing import replace_missing
-from signal_plotting import find_missing_segments_indices
-from interpolation_model_functions import calculate_num_interpolated_gaps, calculate_largest_gap_not_interpolated, calculate_remaining_duration_pct, calculate_remaining_interpolated_pct, calculate_remaining_duration_seconds
+from preprocessing.missing_gaps_stats import import_data, get_video_name, get_dyad_number
+from preprocessing.interpolation_threshold_plotting import find_interpolated_gaps_by_gap_size
+from preprocessing.signal_postprocessing import replace_missing
+from preprocessing.signal_plotting import find_missing_segments_indices
+from preprocessing.interpolation_model_functions import calculate_num_interpolated_gaps, calculate_largest_gap_not_interpolated, calculate_remaining_duration_pct, calculate_remaining_interpolated_pct, calculate_remaining_duration_seconds
+
+from config.paths import INTERPOLATION_MODEL_DIR
 
 '''
 Models the performance of thresholded linear interpolation by extracting and analyzing the following metrics:
@@ -113,7 +115,7 @@ def main():
     parent_interpolation_per_video_df = pd.DataFrame(parent_interpolation_summary)
 
     # Write dataframes into an excel sheet 
-    with pd.ExcelWriter('interpolation_model_summary.xlsx') as writer:
+    with pd.ExcelWriter(INTERPOLATION_MODEL_DIR / "interpolation_model_summary.xlsx") as writer:
         infant_interpolation_per_video_df.to_excel(writer, sheet_name='Infant', index=False)
         parent_interpolation_per_video_df.to_excel(writer, sheet_name='Parent', index=False)
 

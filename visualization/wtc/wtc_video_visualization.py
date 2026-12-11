@@ -5,9 +5,9 @@ import matplotlib
 import matplotlib.pyplot as plt
 import matplotlib.animation as animation
 from matplotlib.widgets import CheckButtons, Slider, Button
-from missing_gaps_stats import get_video_name, get_dyad_number, import_data
-from single_dyad_wtc_analysis import load_data_mat, compute_wtc, DESIRED_JOINT_NAMES
-from signal_visualization_multi import VideoLoader
+from preprocessing.missing_gaps_stats import get_video_name, get_dyad_number, import_data
+from visualization.wtc.single_dyad_wtc_analysis import load_data_mat, compute_wtc, DESIRED_JOINT_NAMES
+from visualization.signal_visualization_multi import VideoLoader
 
 '''
 Side-by-side visualization of WTC heatmap and skeletal overlays on raw video data to 
@@ -207,11 +207,12 @@ class MultiDataSyncFigure:
                 self.colorbar.remove()
                 self.wtc_mesh.remove()
                 self.contour_regions.remove()
-                self.coi_fill.remove()
+                if hasattr(self, 'coi_fill'):
+                    self.coi_fill.remove()
+                    del self.coi_fill
                 del self.contour_regions
                 del self.colorbar
                 del self.wtc_mesh
-                del self.coi_fill
   
             # get current frame index from slider
             current_frame = int(slider.val)
@@ -230,11 +231,12 @@ class MultiDataSyncFigure:
                 self.colorbar.remove()
                 self.wtc_mesh.remove()
                 self.contour_regions.remove()
-                self.coi_fill.remove()
+                if hasattr(self, 'coi_fill'):
+                    self.coi_fill.remove()
+                    del self.coi_fill
                 del self.contour_regions
                 del self.colorbar
                 del self.wtc_mesh
-                del self.coi_fill
 
             # get current frame index from slider
             current_frame = int(slider.val)
@@ -317,8 +319,7 @@ class MultiDataSyncFigure:
         wtc_masked = np.full_like(wtc, np.nan)
         wtc_masked[:, :frame_number] = wtc[:, :frame_number]
         
-        sig_clean = np.nan_to_num(sig, nan=0.0)
-        wtc_sig_plot = sig_clean[:, np.newaxis] * np.ones_like(wtc_masked)
+        sig_clean = np.where(sig > 0, sig, np.nan)
         
         coi_masked = np.full_like(coi, np.nan, dtype=float)
         coi_masked[:frame_number] = 1/coi[:frame_number]
@@ -336,7 +337,9 @@ class MultiDataSyncFigure:
             self.wtc_mesh = self.ax[ax_number].pcolormesh(wtc_timestamps, freq, wtc_masked, 
                                                           cmap='jet', vmin=0, vmax=1)
             self.colorbar = self.fig.colorbar(self.wtc_mesh, ax=self.ax[ax_number], label='Coherence')
-            self.contour_regions = self.ax[ax_number].contour(wtc_timestamps, freq, wtc/wtc_sig_plot, levels=[1.0], colors='black', linewidths=1.5)
+            self.contour_regions = self.ax[ax_number].contour(
+                wtc_timestamps, freq, wtc - sig_clean[:, np.newaxis],
+                levels=[0], colors='black', linewidths=1.5)
         else:
             self.wtc_mesh.set_array(wtc_masked.ravel())
             
@@ -349,8 +352,9 @@ class MultiDataSyncFigure:
             del self.coi_fill
             
         if valid.any():
-            self.coi_fill = self.ax[ax_number].fill_between( wtc_timestamps[valid], coi_masked[valid], freq.min(),
-            alpha=0.6, color='gray', hatch='x')
+            self.coi_fill = self.ax[ax_number].fill_between(
+                wtc_timestamps, coi_masked, freq.min(), where=valid,
+                alpha=0.6, color='gray', hatch='x')
                 
         if hasattr(self, 'phase_arrows'):
             self.phase_arrows.remove()

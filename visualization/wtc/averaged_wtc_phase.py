@@ -3,9 +3,11 @@ import numpy as np
 import matplotlib.pyplot as plt
 from scipy.stats import circmean
 from itertools import product
-from single_dyad_wtc_analysis import load_data_mat, compute_wtc
-from signal_postprocessing import find_missing_segments_indices
+from visualization.wtc.single_dyad_wtc_analysis import load_data_mat, compute_wtc
+from preprocessing.signal_postprocessing import find_missing_segments_indices
 from numpy.lib.stride_tricks import sliding_window_view
+
+from config.paths import IMAGES_DIR
 
 '''
 Windowed averaging of wavelet coherence and phase angles computed from head and shoulder keypoint data for a dyad within a specific frequency band.
@@ -109,9 +111,9 @@ def plot_phase_binned(head_phase_binned: list[np.int64], shoulder_phase_binned: 
         
     fig2.suptitle('Phase Relationship Count for Elbow Joint Movement')
 
-    fig.savefig("phase_binned_counts_head.png")
-    fig1.savefig("phase_binned_counts_shoulders.png")
-    fig2.savefig("phase_binned_counts_elbows.png")
+    fig.savefig(IMAGES_DIR / "phase_binned_counts_head.png")
+    fig1.savefig(IMAGES_DIR / "phase_binned_counts_shoulders.png")
+    fig2.savefig(IMAGES_DIR / "phase_binned_counts_elbows.png")
     
     plt.close()
 
@@ -250,10 +252,10 @@ def main():
     # shoulder_phase_bin_info = dict(zip(phase_labels, shoulder_phase_binned))
 
     # Plot the windowed average WTC and phase angles
-    plot_average_metric(avg_wtc_info, WINDOW_SIZE_SECONDS, WINDOW_OVERLAP_SECONDS, "Shoulders", SHOULDER_JOINT_PAIRS, "average_wtc_shoulders.png", "Coherence", y_ticks=np.arange(0, 1.1, 0.1))
-    plot_average_metric(avg_wtc_info, WINDOW_SIZE_SECONDS, WINDOW_OVERLAP_SECONDS, "Elbows", ELBOW_JOINT_PAIRS, "average_wtc_elbows.png", "Coherence", y_ticks=np.arange(0, 1.1, 0.1))
-    plot_average_metric(avg_phase_info, WINDOW_SIZE_SECONDS, WINDOW_OVERLAP_SECONDS, "Shoulders", SHOULDER_JOINT_PAIRS, "average_phase_shoulders.png", "Phase (degrees)", y_ticks=[-180, 0, 180])
-    plot_average_metric(avg_phase_info, WINDOW_SIZE_SECONDS, WINDOW_OVERLAP_SECONDS, "Elbows", ELBOW_JOINT_PAIRS, "average_phase_elbows.png", "Phase (degrees)", y_ticks=[-180, 0, 180])
+    plot_average_metric(avg_wtc_info, WINDOW_SIZE_SECONDS, WINDOW_OVERLAP_SECONDS, "Shoulders", SHOULDER_JOINT_PAIRS, IMAGES_DIR / "average_wtc_shoulders.png", "Coherence", y_ticks=np.arange(0, 1.1, 0.1))
+    plot_average_metric(avg_wtc_info, WINDOW_SIZE_SECONDS, WINDOW_OVERLAP_SECONDS, "Elbows", ELBOW_JOINT_PAIRS, IMAGES_DIR / "average_wtc_elbows.png", "Coherence", y_ticks=np.arange(0, 1.1, 0.1))
+    plot_average_metric(avg_phase_info, WINDOW_SIZE_SECONDS, WINDOW_OVERLAP_SECONDS, "Shoulders", SHOULDER_JOINT_PAIRS, IMAGES_DIR / "average_phase_shoulders.png", "Phase (degrees)", y_ticks=[-180, 0, 180])
+    plot_average_metric(avg_phase_info, WINDOW_SIZE_SECONDS, WINDOW_OVERLAP_SECONDS, "Elbows", ELBOW_JOINT_PAIRS, IMAGES_DIR / "average_phase_elbows.png", "Phase (degrees)", y_ticks=[-180, 0, 180])
     
     plot_phase_binned(head_phase_binned, shoulder_phase_binned, elbow_phase_binned, phase_labels)
 

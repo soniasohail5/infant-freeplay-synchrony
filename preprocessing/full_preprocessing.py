@@ -2,8 +2,8 @@ import os
 import numpy as np
 import matplotlib.pyplot as plt
 import scipy.io as sio
-from missing_gaps_stats import import_data, get_dyad_number
-from signal_postprocessing import replace_missing, lin_interp_threshold, movmad_filter
+from preprocessing.missing_gaps_stats import import_data, get_dyad_number
+from preprocessing.signal_postprocessing import replace_missing, lin_interp_threshold, movmad_filter
 
 # Cleaning and interpolating signals for all dyads except excluded ones
 GAP_THRESHOLD_FRAMES = 12

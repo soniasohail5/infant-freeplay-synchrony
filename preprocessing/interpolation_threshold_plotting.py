@@ -1,9 +1,9 @@
 import os
 import numpy as np
 import matplotlib.pyplot as plt
-from missing_gaps_stats import import_data
-from signal_postprocessing import replace_missing       
-from signal_plotting import find_missing_segments_indices 
+from preprocessing.missing_gaps_stats import import_data
+from preprocessing.signal_postprocessing import replace_missing       
+from preprocessing.signal_plotting import find_missing_segments_indices 
 
 '''
 This file analyzes the data loss incurred by applying thresholds on the maximum gap size and minimum number of known frames before and after a gap for developing an 

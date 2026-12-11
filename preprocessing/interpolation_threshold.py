@@ -1,9 +1,11 @@
 import os
 import numpy as np
 import pandas as pd
-from missing_gaps_stats import import_data
-from signal_postprocessing import replace_missing
-from signal_plotting import find_missing_segments_indices
+from preprocessing.missing_gaps_stats import import_data
+from preprocessing.signal_postprocessing import replace_missing
+from preprocessing.signal_plotting import find_missing_segments_indices
+
+from config.paths import INTERPOLATION_MODEL_DIR
 
 # Calculates data loss and recovery percentages for the head keypoint based only on gap size threshold,
 # averaged across all videos in the dataset.
@@ -250,7 +252,7 @@ def main():
     results_df = pd.DataFrame(all_records)
     results_df = results_df[["file", "subject", "gap_threshold", "total_frames", "total_missing_frames",
                               "interpolated_frames", "dropped_frames", "data_loss_pct", "recovery_pct"]]
-    save_results_to_excel(results_df, aggregated_df, "interpolation_data_loss_head.xlsx")
+    save_results_to_excel(results_df, aggregated_df, INTERPOLATION_MODEL_DIR / "interpolation_data_loss_head.xlsx")
 
 
 if __name__ == "__main__":

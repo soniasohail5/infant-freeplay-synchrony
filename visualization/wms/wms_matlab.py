@@ -9,6 +9,10 @@ import numpy as np
 from scipy.io import loadmat, savemat
 from numpy.lib.stride_tricks import sliding_window_view
 
+from visualization.synchrony_gaps import paired_segments
+
+from config.paths import OUTPUTS_DIR
+
 
 def compute_wms_from_signals(x, y, fs=30.0, window_seconds=4.0,
                              minfreq=0.5, maxfreq=2.0,
@@ -26,8 +30,6 @@ def compute_wms_from_signals(x, y, fs=30.0, window_seconds=4.0,
     y = np.asarray(y, dtype=float).ravel()
     if x.shape != y.shape or x.size < 3:
         raise ValueError('x and y must be same-length 1D arrays')
-    if not np.all(np.isfinite(x)) or not np.all(np.isfinite(y)):
-        raise ValueError('Signals contain NaN/Inf; preprocess or interpolate before FFT')
     if fs <= 0 or not (0 < minfreq < maxfreq < fs/2):
         raise ValueError('Invalid fs/frequency limits')
     if mincycle <= 0 or maxcycle <= 0 or nfreqs < 1 or wavelet_length <= 0:
@@ -56,6 +58,42 @@ def compute_wms_from_signals(x, y, fs=30.0, window_seconds=4.0,
     if n_wavelet % 2 != 1:
         raise ValueError('MATLAB half_wavelet indexing requires an odd wavelet length')
     half = (n_wavelet - 1)//2
+    n_windows = len(x) - win
+    wt_x = np.full((nfreqs, len(x)), np.nan + 1j * np.nan)
+    wt_y = np.full_like(wt_x, np.nan + 1j * np.nan)
+    phase = np.full(wt_x.shape, np.nan)
+    wms = np.full((nfreqs, n_windows), np.nan)
+    coh = np.full_like(wms, np.nan)
+    mean_phase = np.full_like(wms, np.nan)
+    median_phase = np.full_like(wms, np.nan) if compute_median else None
+
+    # Only score complete windows within a block. A gap exactly half the
+    # window is eligible for interpolation.
+    for segment, block_x, block_y in paired_segments(x, y, (win + 1) / 2):
+        if len(block_x) <= win:
+            continue
+        block = _compute_segment(block_x, block_y, win, freqs, cycles, wave_time,
+                                 half, nbins, mode, compute_median)
+        windows = slice(segment.start, segment.stop - win)
+        wt_x[:, segment], wt_y[:, segment], phase[:, segment] = block[:3]
+        wms[:, windows], coh[:, windows], mean_phase[:, windows] = block[3:6]
+        if compute_median:
+            median_phase[:, windows] = block[6]
+
+    # MATLAB time_synch = (win+1:n_data)/srate; right-edge time, not center.
+    times = np.arange(win+1, len(x)+1)/fs
+    return {'WMS': wms, 'phase_coherence': coh,
+            'mean_relative_phase': mean_phase,
+            'median_relative_phase': median_phase,
+            'time': times, 'frequencies': freqs,
+            'Infant_CWT': wt_x, 'Parent_CWT': wt_y,
+            'relative_phase': phase, 'num_bins': nbins}
+
+
+
+def _compute_segment(x, y, win, freqs, cycles, wave_time, half, nbins, mode, compute_median):
+    n_wavelet = len(wave_time)
+    nfreqs = len(freqs)
     nconv = n_wavelet + len(x) - 1
     x_fft = np.fft.fft(x, nconv)
     y_fft = np.fft.fft(y, nconv)
@@ -107,14 +145,7 @@ def compute_wms_from_signals(x, y, fs=30.0, window_seconds=4.0,
         if compute_median:
             median_phase[fi] = np.median(sliding_window_view(ph, win+1), axis=1)
 
-    # MATLAB time_synch = (win+1:n_data)/srate; right-edge time, not center.
-    times = np.arange(win+1, len(x)+1)/fs
-    return {'WMS': wms, 'phase_coherence': coh,
-            'mean_relative_phase': mean_phase,
-            'median_relative_phase': median_phase,
-            'time': times, 'frequencies': freqs,
-            'Infant_CWT': wt_x, 'Parent_CWT': wt_y,
-            'relative_phase': phase, 'num_bins': nbins}
+    return wt_x, wt_y, phase, wms, coh, mean_phase, median_phase
 
 
 def compute_wms(x, y, fs=30.0, **kwargs):
@@ -124,7 +155,8 @@ def compute_wms(x, y, fs=30.0, **kwargs):
     ----------
     x, y : array-like
         Signals in the intended order (e.g. infant first, parent second).
-        They must be equally long, uniformly sampled, and contain no NaNs.
+        They must be equally long and uniformly sampled. Short gaps are
+        interpolated and windows crossing long gaps return NaN.
     fs : float
         Sampling rate in Hz.
     **kwargs
@@ -179,14 +211,14 @@ def main():
     ap.add_argument('--matlab', help='MAT file containing x and y arrays')
     ap.add_argument('--fs', type=float, default=30.0)
     ap.add_argument('--mode', choices=['matlab', 'corrected'], default='corrected')
-    ap.add_argument('--save', default='python_wms_results.mat')
+    ap.add_argument('--save', default=OUTPUTS_DIR / "python_wms_results.mat")
     ap.add_argument('--plot', action='store_true')
     ap.add_argument('--window-seconds', type=float, default=4.0)
     ap.add_argument('--nfreqs', type=int, default=120)
     args = ap.parse_args()
 
     if not args.matlab:
-        ap.error('Supply --matlab input.mat, or import compute_wms(x, y, fs) in Python')
+        ap.error('Supply --matlab input.mat, or import compute_wms from visualization.wms.wms_matlab')
 
     mat = loadmat(args.matlab)
     x, y = mat['x'].ravel(), mat['y'].ravel()

@@ -4,8 +4,10 @@ import math
 import numpy as np
 import pandas as pd
 import scipy.io as sio
-from signal_plotting import find_missing_segments_indices
-from signal_postprocessing import replace_missing
+from preprocessing.signal_plotting import find_missing_segments_indices
+from preprocessing.signal_postprocessing import replace_missing
+
+from config.paths import DATA_GAPS_DIR
 
 VIDEO_DURATION = 240
 JOINT_NAMES = ["Head"]
@@ -346,7 +348,7 @@ def main():
     # infant_cluster_df = pd.DataFrame(infant_cluster_data, columns=cluster_columns)
     # parent_cluster_df = pd.DataFrame(parent_cluster_data, columns=cluster_columns)
     
-    masterfile_path = '3HYPER Joint Keypoint Missing Data Gap MasterFile 5.xlsx'
+    masterfile_path = DATA_GAPS_DIR / "3HYPER Joint Keypoint Missing Data Gap MasterFile 5.xlsx"
     with pd.ExcelWriter(masterfile_path, engine='openpyxl') as writer:
         infant_masterfile_df.to_excel(writer, sheet_name='Gap (Infant)', index=False)
         parent_masterfile_df.to_excel(writer, sheet_name='Gap (Parent)', index=False)

@@ -3,6 +3,8 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import matplotlib.ticker as ticker
 
+from config.paths import IMAGES_DIR, INTERPOLATION_MODEL_DIR
+
 # Plots the mean data loss percentage against gap size threshold for infant and parent,
 # averaged across all videos in the dataset, to identify the inflection point in the curve
 # where additional threshold relaxation yields diminishing returns in data recovery.
@@ -18,8 +20,8 @@ SHADE_ALPHA = 0.15                     # opacity for the SD shaded band
 MARKER_COLOR = "#888888"               # grey for vertical threshold marker lines
 FIGURE_DPI = 150
 
-EXCEL_PATH = "interpolation_data_loss_head.xlsx"
-OUTPUT_PATH = "median_data_loss_curve_head.png"
+EXCEL_PATH = INTERPOLATION_MODEL_DIR / "interpolation_data_loss_head.xlsx"
+OUTPUT_PATH = IMAGES_DIR / "median_data_loss_curve_head.png"
 INFLECTION_CUTOFF = 0.3            # minimum drop in data loss % per frame to consider meaningful for inflection point
 
 

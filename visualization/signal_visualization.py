@@ -7,7 +7,7 @@ import cv2
 import scipy.io as sio
 from scipy import signal
 import scipy.interpolate as interp
-from signal_postprocessing import linear_interp
+from preprocessing.signal_postprocessing import linear_interp
 
 VIDEO_DURATION = 240 # in seconds
 

@@ -3,6 +3,8 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import matplotlib.ticker as ticker
 
+from config.paths import DATA_GAPS_DIR, IMAGES_DIR
+
 # Plots a histogram of all gap durations found across all videos for infant and parent,
 # to illustrate the distribution of missing data gaps and contextualise the threshold decision.
 
@@ -21,10 +23,10 @@ PARENT_COLOR = "#F44336"                           # red for parent
 THRESHOLD_COLOR = "#333333"                        # dark grey for threshold marker
 FIGURE_DPI = 150
 
-EXCEL_PATH = "3HYPER Joint Keypoint Missing Data Gap MasterFile 5.xlsx"
+EXCEL_PATH = DATA_GAPS_DIR / "3HYPER Joint Keypoint Missing Data Gap MasterFile 5.xlsx"
 INFANT_SHEET = "Gap (Infant)"
 PARENT_SHEET = "Gap (Parent)"
-OUTPUT_PATH = "gap_duration_histogram.png"
+OUTPUT_PATH = IMAGES_DIR / "gap_duration_histogram.png"
 
 
 def load_gap_data(excel_path, infant_sheet, parent_sheet):

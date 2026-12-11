@@ -15,8 +15,6 @@ import matplotlib.pyplot as plt
 # group 3 - shoulders, elbow (upper arms)
 # group 4 - wrists, hands (lower arms)
 
-matplotlib.use('TkAgg')
-
 # Load joint names and edges 
 joint_names = np.loadtxt("/mnt/c/metrabs joint connections/joint_names_2.txt", dtype='str')
 joint_edges = np.loadtxt("/mnt/c/metrabs joint connections/joint_edges.txt", dtype='int')
@@ -357,6 +355,7 @@ def main():
 
         
 if __name__ == "__main__":
+    matplotlib.use('TkAgg')
     main()
     
     

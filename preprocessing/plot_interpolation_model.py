@@ -2,6 +2,8 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
+from config.paths import IMAGES_DIR, INTERPOLATION_MODEL_DIR
+
 # Plots a 2x4 figure modelling the performance of thresholded linear interpolation per video,
 # used to identify dyads that may need to be excluded from the dataset.
 
@@ -29,8 +31,8 @@ INTERPOLATED_PCT_COLOR = "#1565C0"     # dark blue for interpolated percentage b
 THRESHOLD_COLOR = "#333333"            # dark grey for threshold reference lines
 FIGURE_DPI = 150
 
-EXCEL_PATH = "interpolation_model_summary.xlsx"
-OUTPUT_PATH = "interpolation_model_per_video.png"
+EXCEL_PATH = INTERPOLATION_MODEL_DIR / "interpolation_model_summary.xlsx"
+OUTPUT_PATH = IMAGES_DIR / "interpolation_model_per_video.png"
 
 
 def load_summary_data(excel_path):

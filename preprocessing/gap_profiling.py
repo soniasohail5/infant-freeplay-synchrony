@@ -2,9 +2,11 @@ import os
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
-from signal_postprocessing import replace_missing
-from signal_plotting import find_missing_segments_indices
-from data_loss_histogram import load_gap_data
+from preprocessing.signal_postprocessing import replace_missing
+from preprocessing.signal_plotting import find_missing_segments_indices
+from preprocessing.data_loss_histogram import load_gap_data
+
+from config.paths import DATA_GAPS_DIR
 
 GAP_THRESHOLD_FRAMES = 12
 GAP_THRESHOLD_SECONDS = 0.4
@@ -14,7 +16,7 @@ VIDEO_DURATION = 240
 Developing an exclusion criteria 
 '''
 
-EXCEL_PATH = "3HYPER Joint Keypoint Missing Data Gap MasterFile 5.xlsx"
+EXCEL_PATH = DATA_GAPS_DIR / "3HYPER Joint Keypoint Missing Data Gap MasterFile 5.xlsx"
 
 def plot_gap_distribution(gap_data_df: pd.DataFrame, dyad_number: int, subject_label: str, gap_threshold_frames: int):
     

@@ -10,7 +10,7 @@ from matplotlib.widgets import Slider, Button
 import cv2
 import scipy.io as sio
 from scipy import signal
-from signal_postprocessing import linear_interp, spline_interp, movmad_filter
+from preprocessing.signal_postprocessing import linear_interp, spline_interp, movmad_filter
 
 plt.rcParams['animation.ffmpeg_path'] = '/mnt/c/ffmpeg/bin/ffmpeg.exe'
 

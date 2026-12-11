@@ -57,6 +57,7 @@ average_wtc_phase.png
 phase_binned_counts_1.png
 phase_binned_counts_2.png
 phase_binned_counts.png
+!outputs/images/phase_binned_counts.png
 
 average_phase_elbows.png
 average_phase_shoulders.png

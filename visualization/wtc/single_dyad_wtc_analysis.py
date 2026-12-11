@@ -6,7 +6,9 @@ import matplotlib
 import matplotlib.pyplot as plt
 from scipy.io import loadmat
 from scipy.signal import detrend
-from missing_gaps_stats import get_video_name, get_dyad_number
+from config.paths import IMAGES_DIR
+from preprocessing.missing_gaps_stats import get_video_name, get_dyad_number
+from visualization.synchrony_gaps import interpolate_gaps, paired_segments, runs
 
 '''
 Synchrony analysis of dyads using Wavelet Transform Coherence (WTC)
@@ -14,10 +16,6 @@ Synchrony analysis of dyads using Wavelet Transform Coherence (WTC)
 - GCWT can be used at some point to combine related joints to 
 minimize the number of computations done
 
-5/26/26 Note: Only use data that has no NaN values (for demonstration purposes)
-- remember to bring this concern up at the next weekly meeting
-- one approach to solve this would be to break up the signal into its non-NaN segments, run CWT on each non-NaN segment
-and concatencate the coherence and CWT values before plotting
 '''
 
 DESIRED_JOINT_INDICES = [12, 13, 14, 15, 16, 17, 18, 19]
@@ -87,14 +85,32 @@ def find_and_filter_non_nan_segments(signal, dt):
     return filtered_segments
 
 def preprocess_signal(signal: np.ndarray):
-# Detrend and normalize signal using Z-transform
-# before running wavelet analysis functions on dyad
-    
+    """Difference, detrend, and standardize while retaining missing samples."""
+    signal = np.asarray(signal, dtype=float)
+    missing = ~np.isfinite(signal)
+    if missing.any():
+        signal = signal.copy()
+        signal[missing] = np.nan
+        # Repair isolated dropped frames before differencing, so one missing
+        # position does not invalidate two adjacent movement samples.
+        filled = interpolate_gaps(signal)
+        for start, end in runs(missing):
+            if end - start == 1:
+                signal[start] = filled[start]
     signal = np.diff(signal)
-    signal = detrend(signal, type='linear')
-    signal = signal - np.mean(signal)
-    signal = signal/np.std(signal, ddof=1)
-    
+    valid = np.isfinite(signal)
+    if valid.sum() < 2:
+        return np.full_like(signal, np.nan)
+    # With gaps, fit the trend on the original sample grid.
+    if valid.all():
+        values = detrend(signal, type='linear')
+    else:
+        time = np.flatnonzero(valid)
+        trend = np.polyfit(time, signal[valid], 1)
+        values = signal[valid] - np.polyval(trend, time)
+    values -= values.mean()
+    std = values.std(ddof=1)
+    signal[valid] = values / std if std > 0 else np.nan
     return signal
         
 def compute_wtc(dyad_info, joint_name, s0, dt, dj=1/12, significance_level=0.95):
@@ -110,9 +126,63 @@ def compute_wtc(dyad_info, joint_name, s0, dt, dj=1/12, significance_level=0.95)
         infant_signal = preprocess_signal(dyad_info["Infant"][joint_name])
         parent_signal = preprocess_signal(dyad_info["Parent"][joint_name])
     
-    wct, a_wct, coi, freq, sig = wavelet.wct(infant_signal, parent_signal, dt, dj, s0, 
-                                wavelet='morlet', significance_level=significance_level, mc_count=1)
-    return wct, a_wct, coi, freq, sig
+    if infant_signal.shape != parent_signal.shape or infant_signal.size < 2:
+        raise ValueError("WTC requires equal-length movement signals with at least two samples")
+    missing = ~np.isfinite(infant_signal) | ~np.isfinite(parent_signal)
+    if not missing.any():
+        return wavelet.wct(infant_signal, parent_signal, dt, dj, s0,
+                           wavelet='morlet', significance_level=significance_level, mc_count=1)
+
+    return _compute_gapped_wtc(infant_signal, parent_signal, missing, s0, dt, dj,
+                               significance_level)
+
+
+def _compute_gapped_wtc(x, y, missing, s0, dt, dj, significance_level):
+    """Use two Gaussian standard deviations as the WTC window at each scale."""
+    morlet = wavelet.Morlet()
+    if s0 == -1:
+        s0 = 2 * dt / morlet.flambda()
+    n_scales = max(0, round(np.log2(x.size * dt / s0) / dj))
+    scales = s0 * 2 ** (np.arange(n_scales + 1) * dj)
+    frequencies = 1 / (morlet.flambda() * scales)
+    coherence = np.full((len(scales), x.size), np.nan)
+    phase = np.full_like(coherence, np.nan)
+    coi = (morlet.flambda() * morlet.coi() * dt
+           * (x.size / 2 - np.abs(np.arange(x.size) - (x.size - 1) / 2)))
+    significance = np.full(len(scales), np.nan)
+    observed_runs = runs(~missing)
+    if observed_runs.size:
+        start, stop = max(observed_runs, key=lambda bounds: bounds[1] - bounds[0])
+        if stop - start >= 3 and x[start:stop].std() > 0 and y[start:stop].std() > 0:
+            try:
+                significance = wavelet.wct_significance(
+                    wavelet.ar1(x[start:stop])[0], wavelet.ar1(y[start:stop])[0],
+                    dt=dt, dj=dj, s0=s0, J=n_scales, wavelet=morlet,
+                    significance_level=significance_level, mc_count=1,
+                )
+            except Warning:
+                # PyCWT raises this if its AR(1) fit is indeterminate.
+                pass
+
+    gap_lengths = np.unique(np.diff(runs(missing), axis=1))
+    # Scales that accept the same gaps can share a segmented transform.
+    half_windows = np.maximum(1, scales / dt)
+    gap_groups = np.searchsorted(gap_lengths, half_windows, side="right")
+    for group in np.unique(gap_groups):
+        rows = gap_groups == group
+        max_gap = gap_lengths[group - 1] if group else 0
+        for segment, block_x, block_y in paired_segments(x, y, max_gap):
+            if len(block_x) < 3 or block_x.std() == 0 or block_y.std() == 0:
+                continue
+            # Short blocks can have zero power at the longest scales.
+            with np.errstate(divide="ignore", invalid="ignore"):
+                block_wtc, block_phase, _, _, _ = wavelet.wct(
+                    block_x, block_y, dt, dj, s0, J=n_scales, sig=False, wavelet=morlet)
+            valid = np.isfinite(block_wtc[rows])
+            coherence[rows, segment] = np.where(valid, block_wtc[rows], np.nan)
+            phase[rows, segment] = np.where(valid, block_phase[rows], np.nan)
+    coi[~np.isfinite(coherence).any(axis=0)] = np.nan
+    return coherence, phase, coi, frequencies, significance
     
 def compute_cross_wt(dyad_info, joint_name, s0, dt, dj=1/12, significance_level=0.95):
 # Calculates the cross wavelet transform (XWT) between the infant and parent time series signals 
@@ -221,7 +291,7 @@ def plot_wtc_xwt(dyad_number, dyad_info, joint_name, dt, s0):
     plt.tight_layout(pad=3.0)
     
     # Save figure to folder in same directory
-    fig_name = "dyad_25_wtc_" + joint_name + ".png"
+    fig_name = IMAGES_DIR / f"dyad_25_wtc_{joint_name}.png"
     # plt.savefig(fig_name)
     
     plt.show()

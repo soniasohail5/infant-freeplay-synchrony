@@ -2,7 +2,7 @@ import numpy as np
 import scipy.stats as stats
 import matplotlib.pyplot as plt
 
-from single_dyad_wtc_analysis import (
+from visualization.wtc.single_dyad_wtc_analysis import (
     load_data_mat,
     compute_cwt,
     keypoints_dir,

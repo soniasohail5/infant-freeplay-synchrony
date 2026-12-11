@@ -4,13 +4,15 @@ import numpy as np
 import pandas as pd
 import scipy.io as sio
 import matplotlib.pyplot as plt
-from signal_postprocessing import replace_missing
+from preprocessing.signal_postprocessing import replace_missing
 from itertools import chain
-from missing_gaps_stats import import_data
-from signal_postprocessing import lin_interp_threshold
+from preprocessing.missing_gaps_stats import import_data
+from preprocessing.signal_postprocessing import lin_interp_threshold
+
+from config.paths import CONFIG_DIR
 
 keypoints_folder = '/mnt/c/3HYPER FREEPLAY DV METRABS/MATLAB Keypoints 2/2D Keypoints'
-dyad_mislabelling_list = '3HYPER Joint Keypoint Label Swapping Log.csv'
+dyad_mislabelling_list = CONFIG_DIR / "3HYPER Joint Keypoint Label Swapping Log.csv"
 dst_dir = '/mnt/c/3HYPER FREEPLAY DV METRABS/MATLAB Keypoints 2/2D Keypoints Swapped'
 
 def import_unknown_detection_keypoints(list_of_unique_dyads, keypoints_path):
