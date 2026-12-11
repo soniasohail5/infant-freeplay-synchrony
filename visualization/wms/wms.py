@@ -5,8 +5,10 @@ import matplotlib.pyplot as plt
 from visualization.wtc.single_dyad_wtc_analysis import (
     load_data_mat,
     compute_cwt,
-    keypoints_dir,
 )
+from config.settings import NOMINAL_FPS
+from visualization.settings import MOVEMENT_PATH
+from visualization.wms.settings import MAX_FREQ, MIN_FREQ
 
 
 def compute_wms(
@@ -15,8 +17,8 @@ def compute_wms(
     fs,
     window_size=2.0,
     step_size=0.5,
-    minfreq=0.5,
-    maxfreq=2.0,
+    minfreq=MIN_FREQ,
+    maxfreq=MAX_FREQ,
 ):
     """
     Calculate windowed multiscale synchrony using PyCWT.
@@ -256,21 +258,17 @@ def plot_wms_heatmap(results, joint_name):
 
 
 def main():
-    dyad_info = load_data_mat(keypoints_dir)
+    dyad_info = load_data_mat(MOVEMENT_PATH)
 
     joint_name = "Left Shoulder"
 
     # Set this to the actual sampling frequency of your data.
-    fs = 30.0
+    fs = NOMINAL_FPS
 
     results = compute_wms(
         dyad_info=dyad_info,
         joint_name=joint_name,
         fs=fs,
-        window_size=2.0,
-        step_size=0.5,
-        minfreq=0.5,
-        maxfreq=2.0,
     )
 
     print("WMS shape:", results["WMS"].shape)

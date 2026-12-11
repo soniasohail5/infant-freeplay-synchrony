@@ -6,8 +6,23 @@ import matplotlib.pyplot as plt
 import matplotlib.animation as animation
 from matplotlib.widgets import CheckButtons, Slider, Button
 from preprocessing.missing_gaps_stats import get_video_name, get_dyad_number, import_data
-from visualization.wtc.single_dyad_wtc_analysis import load_data_mat, compute_wtc, DESIRED_JOINT_NAMES
+from visualization.wtc.single_dyad_wtc_analysis import load_data_mat, compute_wtc
 from visualization.signal_visualization_multi import VideoLoader
+from config.settings import DESIRED_JOINT_NAMES, JOINT_TO_INDEX as JOINT_INDEX_ASSOCIATION
+from visualization.settings import (
+    DEFAULT_DYAD_NUMBER,
+    INITIAL_INFANT_JOINT,
+    INITIAL_PARENT_JOINT,
+    KEYPOINTS_PATH,
+    MOVEMENT_PATH,
+    VIDEO_PATH,
+)
+from visualization.wtc.settings import (
+    FREQUENCY_TICKS,
+    MIN_SCALE_MULTIPLIER,
+    PHASE_SCALE_STEP,
+    PHASE_TIME_STEP,
+)
 
 '''
 Side-by-side visualization of WTC heatmap and skeletal overlays on raw video data to 
@@ -15,11 +30,6 @@ get a better understanding of how low and high coherence regions map to physical
 between infant and parent subjects
 '''
 
-DESIRED_JOINT_INDICES = [12, 13, 14, 15, 16, 17, 18, 19]
-JOINT_INDEX_ASSOCIATION = dict(zip(DESIRED_JOINT_NAMES, DESIRED_JOINT_INDICES))
-video_path = "/mnt/e/IN-PERSON EXPERIMENT RECORDINGS/3HYPER FREEPLAY/3HYPER DV FREEPLAY/3HYPER.025 FREEPLAY DV.mp4"
-joint_movement_path = "/mnt/c/3HYPER FREEPLAY DV METRABs/MATLAB Keypoints 2/2D Keypoints Processed/3HYPER.025 FREEPLAY DV PROCESSED 2D Keypoints.mat"
-keypoints_path = "/mnt/c/3HYPER FREEPLAY DV METRABs/MATLAB Keypoints 2/2D Keypoints/3HYPER.025 FREEPLAY DV EXTRACTED 2D Keypoints.mat"
 
 # Class for figures with multiple subplots that require synchronization (ie. need to load simultaneously)
 class MultiDataSyncFigure:
@@ -76,7 +86,7 @@ class MultiDataSyncFigure:
      
     def get_wtc(self):
         dt = 1/self.fps 
-        s0 = 2 * dt
+        s0 = MIN_SCALE_MULTIPLIER * dt
         self.all_wtc_data = {}
         
         # calculate wtc for all joints beforehand to avoid pauses in videoplay with another joint is selected
@@ -327,7 +337,7 @@ class MultiDataSyncFigure:
         if not hasattr(self, 'wtc_axis_intitialized'):
             # set up axes properties only once
             self.ax[ax_number].set_yscale('log', base=2)
-            self.ax[ax_number].set_yticks([0.03, 0.06, 0.12, 0.25, 0.5, 1, 2, 4, 8])
+            self.ax[ax_number].set_yticks(FREQUENCY_TICKS)
             self.ax[ax_number].get_yaxis().set_major_formatter(matplotlib.ticker.ScalarFormatter())
             self.ax[ax_number].set_ylim([freq.min(), freq.max()])
             self.ax[ax_number].set_xlim([0, wtc_timestamps[-1]])
@@ -361,13 +371,11 @@ class MultiDataSyncFigure:
             del self.phase_arrows
             
         sig_mask = wtc > sig_clean[:, np.newaxis]
-        t_skip = 80
-        p_skip = 7
         
         if frame_number > 1:
-            if frame_number % t_skip == 0 or not hasattr(self, 'phase_arrows'):
-                t_indices = np.arange(0, min(frame_number, n_time), t_skip)
-                p_indices = np.arange(0, len(freq), p_skip)
+            if frame_number % PHASE_TIME_STEP == 0 or not hasattr(self, 'phase_arrows'):
+                t_indices = np.arange(0, min(frame_number, n_time), PHASE_TIME_STEP)
+                p_indices = np.arange(0, len(freq), PHASE_SCALE_STEP)
                 t_grid, p_grid = np.meshgrid(wtc_timestamps[t_indices], freq[p_indices])
                 
                 u = np.cos(phase_angles[np.ix_(p_indices, t_indices)])
@@ -403,16 +411,16 @@ class MultiDataSyncFigure:
 
 def main():
     titles = {
-        "Figure Title": "WTC Visualization - Dyad #25",
+        "Figure Title": f"WTC Visualization - Dyad #{DEFAULT_DYAD_NUMBER}",
         "Subplot Titles": ["Video", "Wavelet Coherence"]
     }
     
     fig_obj = MultiDataSyncFigure(
         num_rows=2, num_cols=1,
-        dyad_number=25,
-        video_path=video_path, 
-        movement_path=joint_movement_path,
-        keypoints_path=keypoints_path,
+        dyad_number=DEFAULT_DYAD_NUMBER,
+        video_path=VIDEO_PATH,
+        movement_path=MOVEMENT_PATH,
+        keypoints_path=KEYPOINTS_PATH,
         total_frames=6607,
         x_label=["Time (s)", "Time (s)"],
         y_label=["", "Frequency (Hz)"],
@@ -421,7 +429,7 @@ def main():
     )
     
     fig_obj.set_axes()
-    fig_obj.initialize_video(joint_name=["Neck", "Right Elbow"])
+    fig_obj.initialize_video(joint_name=[INITIAL_INFANT_JOINT, INITIAL_PARENT_JOINT])
     plt.show()
 
 if __name__ == "__main__":

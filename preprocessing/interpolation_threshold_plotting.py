@@ -2,8 +2,10 @@ import os
 import numpy as np
 import matplotlib.pyplot as plt
 from preprocessing.missing_gaps_stats import import_data
+from preprocessing.interpolation_threshold import get_file_path
 from preprocessing.signal_postprocessing import replace_missing       
 from preprocessing.signal_plotting import find_missing_segments_indices 
+from config.settings import HEAD_JOINT_INDEX
 from config.paths import EXTRACTED_2D_DIR
 from preprocessing.settings import THRESHOLD_SWEEP_STOP
 
@@ -153,19 +155,14 @@ def main():
     # Load your keypoint data
     folder_path = EXTRACTED_2D_DIR
     dyad_number = int(input("Enter dyad number: "))
-    if dyad_number >= 100:
-        file_path = folder_path + "3HYPER." + str(dyad_number) + " FREEPLAY DV EXTRACTED 2D Keypoints.mat"
-    elif dyad_number >= 10:
-        file_path = folder_path + "3HYPER.0" + str(dyad_number) + " FREEPLAY DV EXTRACTED 2D Keypoints.mat"
-    else:
-        file_path = folder_path + "3HYPER.00" + str(dyad_number) + " FREEPLAY DV EXTRACTED 2D Keypoints.mat"
-        
+    file_path = get_file_path(folder_path, dyad_number)
+
     dyad_keypoint_data = import_data(file_path)
     infant_keypoint_data, infant_nan = replace_missing(dyad_keypoint_data["infant"])
     parent_keypoint_data, parent_nan = replace_missing(dyad_keypoint_data["parent"])
     
-    infant_keypoint_data = infant_keypoint_data[15, 0, :] # focus on head keypoint for simplicity
-    parent_keypoint_data = parent_keypoint_data[15, 0, :] # focus on head keypoint for simplicity
+    infant_keypoint_data = infant_keypoint_data[HEAD_JOINT_INDEX, 0, :] # focus on head keypoint for simplicity
+    parent_keypoint_data = parent_keypoint_data[HEAD_JOINT_INDEX, 0, :] # focus on head keypoint for simplicity
     
     infant_gap_loss_percentages = []
     infant_known_loss_percentages = []

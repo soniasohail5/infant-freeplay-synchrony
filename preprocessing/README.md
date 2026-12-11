@@ -2,6 +2,8 @@
 
 This folder turns video detections into participant-labeled keypoints, repairs known tracking and identity issues, and prepares one-dimensional movement signals for synchrony analysis. It also produces gap and interpolation reports. Batch scripts use configured data locations. Review their source and destination directories before running them on a new dataset.
 
+Edit [settings.py](settings.py) for shared extraction, gap, interpolation, and reporting defaults. The proposed threshold marker in the gap histogram is configured separately from the applied interpolation cutoff.
+
 ## Detection, identity correction, and signal preparation
 
 | Function or entry point | Inputs | Output | When to use |

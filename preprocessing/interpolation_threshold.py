@@ -5,7 +5,7 @@ from preprocessing.missing_gaps_stats import import_data
 from preprocessing.signal_postprocessing import replace_missing
 from preprocessing.signal_plotting import find_missing_segments_indices
 from config.paths import EXTRACTED_2D_DIR
-from config.settings import JOINT_TO_INDEX
+from config.settings import HEAD_JOINT_INDEX
 from preprocessing.settings import (
     AGGREGATED_INFANT_SHEET,
     AGGREGATED_PARENT_SHEET,
@@ -22,21 +22,13 @@ from preprocessing.settings import (
 
 # Array shape contract from MeTRABS: (joints, 2, frames) — transposed to (frames,) for the head signal
 
-HEAD_JOINT_INDEX = JOINT_TO_INDEX["Head"]                           # index of the head keypoint in the MeTRABS skeleton
-GAP_THRESHOLDS = np.arange(5, THRESHOLD_SWEEP_STOP).tolist()      # gap size thresholds to sweep (1 to 15 frames)
+GAP_THRESHOLDS = np.arange(5, THRESHOLD_SWEEP_STOP).tolist()      # candidate gap sizes in frames
 FOLDER_PATH = EXTRACTED_2D_DIR
 
 def get_file_path(folder_path, dyad_number):
-    # Constructs the full file path for a given dyad number with zero-padded formatting
-        # Input: string for folder path, int for dyad number
-        # Output: string for the full file path
-
-    if dyad_number >= 100:
-        return folder_path + "3HYPER." + str(dyad_number) + " FREEPLAY DV EXTRACTED 2D Keypoints.mat"
-    elif dyad_number >= 10:
-        return folder_path + "3HYPER.0" + str(dyad_number) + " FREEPLAY DV EXTRACTED 2D Keypoints.mat"
-    else:
-        return folder_path + "3HYPER.00" + str(dyad_number) + " FREEPLAY DV EXTRACTED 2D Keypoints.mat"
+    """Construct the standard extracted 2D keypoint filename for a dyad."""
+    filename = f"3HYPER.{dyad_number:03d} FREEPLAY DV EXTRACTED 2D Keypoints.mat"
+    return os.path.join(folder_path, filename)
 
 
 def find_gap_indices(missing_signal):

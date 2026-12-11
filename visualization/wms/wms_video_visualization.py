@@ -5,7 +5,7 @@ Project loaders: visualization.wtc.single_dyad_wtc_analysis.load_data_mat
                  preprocessing.missing_gaps_stats.import_data
 
 Run: python -m visualization.wms.wms_video_visualization
-Edit paths, joint indices, and WMS_FS in CONFIG below.
+See visualization/settings.py and visualization/wms/settings.py for defaults.
 
 WMS is computed on demand and cached per selected infant/parent joint pair.
 The heatmap reveals columns up to the current video time; a cursor shows
@@ -19,31 +19,20 @@ from matplotlib.widgets import Button, Slider, RadioButtons
 from visualization.wms.wms_matlab import compute_wms
 
 # Keep the same data-loading conventions as your earlier visualization.
-from visualization.wtc.single_dyad_wtc_analysis import load_data_mat, DESIRED_JOINT_NAMES, preprocess_signal
+from visualization.wtc.single_dyad_wtc_analysis import load_data_mat, preprocess_signal
 from preprocessing.missing_gaps_stats import import_data
+from config.settings import DESIRED_JOINT_NAMES as JOINT_NAMES, JOINT_TO_INDEX
+from visualization.settings import (
+    DEFAULT_FIRST_KEYPOINT_FRAME,
+    INITIAL_INFANT_JOINT,
+    INITIAL_PARENT_JOINT,
+    KEYPOINTS_PATH,
+    MOVEMENT_PATH,
+    VIDEO_PATH,
+)
+from visualization.wms.settings import VIEWER_WMS_KWARGS as WMS_KWARGS, WMS_FS
 
-# ---------------------------- CONFIG ----------------------------
-VIDEO_PATH = "/mnt/e/IN-PERSON EXPERIMENT RECORDINGS/3HYPER FREEPLAY/3HYPER DV FREEPLAY/3HYPER.025 FREEPLAY DV.mp4"
-MOVEMENT_PATH = "/mnt/c/3HYPER FREEPLAY DV METRABs/MATLAB Keypoints 2/2D Keypoints Processed/3HYPER.025 FREEPLAY DV PROCESSED 2D Keypoints.mat"
-KEYPOINTS_PATH = "/mnt/c/3HYPER FREEPLAY DV METRABs/MATLAB Keypoints 2/2D Keypoints/3HYPER.025 FREEPLAY DV EXTRACTED 2D Keypoints.mat"
-
-# IMPORTANT: Verify these match YOUR actual joint ordering.
-# Original script mapped 8 desired joints to indices 12..19.
-JOINT_NAMES = DESIRED_JOINT_NAMES
-JOINT_INDICES = list(range(12, 20))
-JOINT_TO_INDEX = dict(zip(JOINT_NAMES, JOINT_INDICES))
-
-INITIAL_INFANT_JOINT = "Neck"
-INITIAL_PARENT_JOINT = "Right Elbow"
-WMS_FS = 27.49       # Hz used by the WMS estimator
-# The dyad 25 MAT export starts with frame0001 keypoints.json.
-DEFAULT_FIRST_KEYPOINT_FRAME = 1
 PLAYBACK_SPEED = 1.0
-WMS_KWARGS = dict(window_seconds=4.0, minfreq=0.5, maxfreq=2.0,
-                  mincycle=3, maxcycle=10, nfreqs=240, loglinear=1,
-                  wavelet_length=4.0, mode="matlab",
-                  compute_median=False)
-# ---------------------------------------------------------------
 
 
 def get_signal(dyad_info, person, joint):
@@ -111,8 +100,7 @@ class VideoWMSViewer:
         self.ax_wms.set_xlabel("Video time (s; window endpoint)")
         self.ax_wms.set_ylim(WMS_KWARGS["minfreq"], WMS_KWARGS["maxfreq"])
         self.ax_wms.set_yscale("linear")
-        self.ax_wms.set_ylim(0.5, 2.0)
-        self.ax_wms.set_yticks(np.arange(0.5, 2.01, 0.25))
+        self.ax_wms.set_yticks(np.arange(WMS_KWARGS["minfreq"], WMS_KWARGS["maxfreq"] + 0.01, 0.25))
         self.mesh = None
         self.colorbar = None
         self.cursor = self.ax_wms.axvline(0, color="white", lw=1.5, ls="--", zorder=5)
@@ -294,7 +282,7 @@ class VideoWMSViewer:
 def main():
     for path in [VIDEO_PATH, MOVEMENT_PATH, KEYPOINTS_PATH]:
         if not Path(path).is_file():
-            raise FileNotFoundError(f"Edit CONFIG; file not found: {path}")
+            raise FileNotFoundError(f"Edit visualization/settings.py; file not found: {path}")
     viewer = VideoWMSViewer(VIDEO_PATH, MOVEMENT_PATH, KEYPOINTS_PATH,
                             first_keypoint_frame=DEFAULT_FIRST_KEYPOINT_FRAME)
     plt.show()

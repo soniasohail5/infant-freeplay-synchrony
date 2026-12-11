@@ -8,7 +8,7 @@ from scipy.interpolate import CubicSpline
 from itertools import groupby
 from preprocessing.signal_postprocessing import replace_missing, butterworth_filter, movmad_filter, linear_interp, lin_interp_threshold
 from config.paths import EXTRACTED_2D_DIR
-from config.settings import NOMINAL_FPS
+from config.settings import HEAD_JOINT_INDEX, NOMINAL_FPS
 from preprocessing.settings import BASE_EXCLUDED_DYADS as excluded_dyads, GAP_THRESHOLD_FRAMES
 
 # Plotting the signals (head, elbows, shoulders) from 20 randomly selected dyads 
@@ -153,7 +153,7 @@ def main():
 
             head_y = np.nan
             for f in range(kp.shape[1]):
-                y = kp[15, 1, f]
+                y = kp[HEAD_JOINT_INDEX, 1, f]
                 if not np.isnan(y):
                     head_z = abs(y)
                     break
@@ -176,11 +176,11 @@ def main():
                     "Right Toe", "Neck", "Left Calf", "Right Calf", "Head", "Left Shoulder", "Right Shoulder", "Left Elbow", "Right Elbow", "Left Wrist", "Right Wrist", 
                     "Left Hand", "Right Hand"]
         
-        joint_indices = [15]
+        joint_indices = [HEAD_JOINT_INDEX]
         
         coords = ['X', 'Y']
         # EDIT 3/17/2026: indices to plot only specific segments of the signal (for exploratory analysis)
-        fs = 30
+        fs = NOMINAL_FPS
         cutoff = 3
         
         # Replace missing data with NaN

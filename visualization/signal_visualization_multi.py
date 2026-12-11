@@ -11,22 +11,14 @@ import cv2
 import scipy.io as sio
 from scipy import signal
 from preprocessing.signal_postprocessing import linear_interp, spline_interp, movmad_filter
+from config.settings import NOMINAL_FPS
+from preprocessing.settings import MEDIAN_FILTER_WINDOW
+from visualization.settings import FFMPEG_PATH, JOINT_EDGES, KEYPOINTS_PATH, VIDEO_PATH
 
-plt.rcParams['animation.ffmpeg_path'] = '/mnt/c/ffmpeg/bin/ffmpeg.exe'
+plt.rcParams['animation.ffmpeg_path'] = FFMPEG_PATH
 
 # ============== JOINT CONFIGURATION ==============
 
-JOINT_EDGES = [
-    # Core/spine connections
-    (1, 4), (1, 0), (2, 5), (2, 0), (3, 6), (3, 0),
-    # Leg connections
-    (4, 7), (5, 8), (6, 9), (7, 10), (8, 11), (9, 12),
-    # Hip to shoulders/head
-    (9, 13), (9, 14),
-    # Arm connections
-    (12, 15), (13, 16), (14, 17),
-    (16, 18), (17, 19), (18, 20), (19, 21), (20, 22), (21, 23),
-]
 
 # Per-person colors for raw and filtered views
 PERSON_COLORS_RAW      = ['#00FF00', '#00FFFF']   # green, cyan
@@ -42,7 +34,7 @@ class VideoLoader:
         self.cap = None
         self.frames_cache = {}
         self.total_frames = 0
-        self.fps = 30
+        self.fps = NOMINAL_FPS
         self.width = 0
         self.height = 0
 
@@ -86,7 +78,7 @@ class VideoLoader:
 
 # ============== FILTERING ==============
 
-def apply_butterworth_to_all_keypoints(raw_data, cutoff, order=4, fs=30):
+def apply_butterworth_to_all_keypoints(raw_data, cutoff, order=4, fs=NOMINAL_FPS):
     """
     Apply Butterworth low-pass filter to ALL keypoints uniformly.
 
@@ -169,7 +161,7 @@ class MultiPersonSkeletalVisualizer:
     """
 
     def __init__(self, persons_raw, persons_filtered, person_labels,
-                 fs=30, title="Multi-Person Skeletal Comparison", video_path=None):
+                 fs=NOMINAL_FPS, title="Multi-Person Skeletal Comparison", video_path=None):
         """
         Args:
             persons_raw:      List of raw keypoint arrays [(n_joints, 2, n_frames), ...]
@@ -614,12 +606,9 @@ def main():
     """Multi-person visualization with overlay layout"""
 
     # Load data
-    keypoints_path = (
-        "/mnt/c/3HYPER FREEPLAY DV METRABS/MATLAB Keypoints 2/2D Keypoints/"
-        "3HYPER.025 FREEPLAY DV EXTRACTED 2D Keypoints.mat"
-    )
+    keypoints_path = KEYPOINTS_PATH
     keypoints_mat = sio.loadmat(keypoints_path)
-    video_path = "/mnt/e/IN-PERSON EXPERIMENT RECORDINGS/3HYPER FREEPLAY/3HYPER DV FREEPLAY/3HYPER.025 FREEPLAY DV.mp4" # fix video path 
+    video_path = VIDEO_PATH
 
     person_0_raw = keypoints_mat['person_0_2d'].astype(float)
     person_1_raw = keypoints_mat['person_1_2d'].astype(float)
@@ -632,7 +621,7 @@ def main():
     print("=" * 70)
 
     # Filtering parameters
-    fs = 30
+    fs = NOMINAL_FPS
     
     '''
     cutoff_freq  = float(input("\nEnter Butterworth cutoff frequency (Hz, default 6): ") or "6")
@@ -642,7 +631,7 @@ def main():
     print("  Filtering Person 0 (Infant)...")
     '''
     # 1: Linear Interpolation only 
-    person_0_interpolated = apply_medfilt_to_all_keypoints(apply_linear_interp(person_0_raw), 30)
+    person_0_interpolated = apply_medfilt_to_all_keypoints(apply_linear_interp(person_0_raw), MEDIAN_FILTER_WINDOW)
     
     # 2: Linear Interpolation + Butterworth Filter
     # person_0_filtered = apply_butterworth_to_all_keypoints(person_0_interpolated, cutoff_freq, order=filter_order, fs=fs)
@@ -655,7 +644,7 @@ def main():
 
     print("  Filtering Person 1 (Parent)...")
     # 1: Linear Interpolation only 
-    person_1_interpolated = apply_medfilt_to_all_keypoints(apply_linear_interp(person_1_raw), 30)
+    person_1_interpolated = apply_medfilt_to_all_keypoints(apply_linear_interp(person_1_raw), MEDIAN_FILTER_WINDOW)
 
     # 2: Linear Interpolation + Butterworth Filter
     # person_1_filtered = apply_butterworth_to_all_keypoints(person_1_interpolated, cutoff_freq, order=filter_order, fs=fs)

@@ -7,7 +7,7 @@ import scipy.io as sio
 from preprocessing.signal_plotting import find_missing_segments_indices
 from preprocessing.signal_postprocessing import replace_missing
 from config.paths import EXTRACTED_2D_DIR
-from config.settings import NOMINAL_FPS, VIDEO_DURATION_SECONDS as VIDEO_DURATION
+from config.settings import HEAD_JOINT_INDEX, NOMINAL_FPS, VIDEO_DURATION_SECONDS as VIDEO_DURATION
 from preprocessing.settings import (
     DYAD_NUMBER_COLUMN,
     GAP_DURATION_COLUMN,
@@ -97,12 +97,12 @@ def get_subject_label(keypoints_timeseries0, keypoints_timeseries1):
     
     # Choose the first non-NaN keypoint in the timeseries (account for missing data at the beginning of the signal)
     while np.isnan(head_0_y):
-        head_0_y = keypoints_timeseries0[15, 1, counter]
+        head_0_y = keypoints_timeseries0[HEAD_JOINT_INDEX, 1, counter]
         counter += 1
     
     counter = 0
     while np.isnan(head_1_y):
-        head_1_y = keypoints_timeseries1[15, 1, counter]
+        head_1_y = keypoints_timeseries1[HEAD_JOINT_INDEX, 1, counter]
         counter += 1
         
     # A greater y-value in the head keypoint would correspond to the parent TM
@@ -257,7 +257,7 @@ def main():
     parent_masterfile_data = []
     infant_cluster_data = []
     parent_cluster_data = []
-    masterfile_columns = [DYAD_NUMBER_COLUMN, 'Video Name', 'Video Duration (Frames)', 'Video Duration (Minutes)', 'Joint Name', '# of Missing Data Gaps', GAP_DURATION_COLUMN, 
+    masterfile_columns = [DYAD_NUMBER_COLUMN, 'Video Name', 'Video Duration (Frames)', 'Video Duration (Minutes)', 'Joint Name', '# of Missing Data Gaps', GAP_DURATION_COLUMN,
                           'Gap Duration (Minutes)', 'Gap Start Frame', 'Gap End Frame', 'Gap Start Time (Minutes)', 'Gap End Time (Minutes)'] 
     fs = NOMINAL_FPS # the specific FPS value for the video can be found but this would require the video path as well
     

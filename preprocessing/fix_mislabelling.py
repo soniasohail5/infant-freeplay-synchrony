@@ -10,6 +10,7 @@ from preprocessing.missing_gaps_stats import import_data
 from preprocessing.signal_postprocessing import lin_interp_threshold
 
 from config.paths import SWAPPING_LOG_PATH
+from config.settings import SKELETON_JOINT_COUNT
 from config.paths import EXTRACTED_2D_DIR, SWAPPED_2D_DIR as dst_dir
 from preprocessing.settings import DYAD_NUMBER_COLUMN, GAP_THRESHOLD_FRAMES
 
@@ -149,7 +150,7 @@ def main():
         all_swap_indices = find_all_swap_indices(swap_log, dyad)
         swap_type_list = get_swap_type_list(swap_log, dyad)
         
-        for joint in range(24):
+        for joint in range(SKELETON_JOINT_COUNT):
             for coordinate in range(2):
                 # Get original keypoint data
                 infant_signal, _ = replace_missing(lin_interp_threshold(selected_dyad_keypoints[dyad]["infant"][joint, coordinate, :], GAP_THRESHOLD_FRAMES))

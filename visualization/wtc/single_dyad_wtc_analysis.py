@@ -9,6 +9,16 @@ from scipy.signal import detrend
 from config.paths import IMAGES_DIR
 from preprocessing.missing_gaps_stats import get_video_name, get_dyad_number
 from visualization.synchrony_gaps import interpolate_gaps, paired_segments, runs
+from config.settings import DESIRED_JOINT_INDICES, DESIRED_JOINT_NAMES, VIDEO_DURATION_SECONDS
+from visualization.settings import MOVEMENT_PATH as keypoints_dir
+from visualization.wtc.settings import (
+    DJ,
+    FREQUENCY_TICKS,
+    MIN_SCALE_MULTIPLIER,
+    PHASE_SCALE_STEP,
+    PHASE_TIME_STEP,
+    SIGNIFICANCE_LEVEL,
+)
 
 '''
 Synchrony analysis of dyads using Wavelet Transform Coherence (WTC)
@@ -18,10 +28,7 @@ minimize the number of computations done
 
 '''
 
-DESIRED_JOINT_INDICES = [12, 13, 14, 15, 16, 17, 18, 19]
 mother = wavelet.Morlet(8) # taken from Fujiwara paper
-keypoints_dir = "/mnt/c/3HYPER FREEPLAY DV METRABs/MATLAB Keypoints 2/2D Keypoints Processed/3HYPER.025 FREEPLAY DV PROCESSED 2D Keypoints.mat"
-DESIRED_JOINT_NAMES = ["Neck", "Left Clavicle", "Right Clavicle", "Head", "Left Shoulder", "Right Shoulder", "Left Elbow", "Right Elbow"]
 MORLET_STD = 1/np.sqrt(2) # standard deviation of the Morlet wavelet (used for computing the minimum number of frames needed for wavelet analysis)
 
 def clear_pycwt_cache(directory="/home/infantresearch/tf219/tf219/lib/python3.12/site-packages/pycwt/sample"):
@@ -113,7 +120,7 @@ def preprocess_signal(signal: np.ndarray):
     signal[valid] = values / std if std > 0 else np.nan
     return signal
         
-def compute_wtc(dyad_info, joint_name, s0, dt, dj=1/12, significance_level=0.95):
+def compute_wtc(dyad_info, joint_name, s0, dt, dj=DJ, significance_level=SIGNIFICANCE_LEVEL):
 # Calculates the continuous wavelet transform (CWT) for the infant and parent joint timeseries
 # Uses CWT from infant and parent to calculate coherence (formula can be found in the Fujiwara paper)
     if isinstance(joint_name, list):
@@ -184,7 +191,7 @@ def _compute_gapped_wtc(x, y, missing, s0, dt, dj, significance_level):
     coi[~np.isfinite(coherence).any(axis=0)] = np.nan
     return coherence, phase, coi, frequencies, significance
     
-def compute_cross_wt(dyad_info, joint_name, s0, dt, dj=1/12, significance_level=0.95):
+def compute_cross_wt(dyad_info, joint_name, s0, dt, dj=DJ, significance_level=SIGNIFICANCE_LEVEL):
 # Calculates the cross wavelet transform (XWT) between the infant and parent time series signals 
 # based on their individual CWTs
 # Establishes the raw covariance/power between the time series joint signals
@@ -240,7 +247,7 @@ def plot_wtc_xwt(dyad_number, dyad_info, joint_name, dt, s0):
     ax[1].set_xlabel("Time (s)")
     ax[1].set_ylabel("Frequency (Hz)")
     ax[1].set_yscale('log', base=2)
-    ax[1].set_yticks([0.03, 0.06, 0.12, 0.25, 0.5, 1, 2, 4, 8])
+    ax[1].set_yticks(FREQUENCY_TICKS)
     ax[1].get_yaxis().set_major_formatter(matplotlib.ticker.ScalarFormatter())
     ax[1].set_ylim([xwt_freq.min(), xwt_freq.max()])
     # ax[1].invert_yaxis()
@@ -258,7 +265,7 @@ def plot_wtc_xwt(dyad_number, dyad_info, joint_name, dt, s0):
     ax[2].set_xlabel("Time (s)")
     ax[2].set_ylabel("Frequency (Hz)")
     ax[2].set_yscale('log', base=2)
-    ax[2].set_yticks([0.03, 0.06, 0.12, 0.25, 0.5, 1, 2, 4, 8])
+    ax[2].set_yticks(FREQUENCY_TICKS)
     ax[2].get_yaxis().set_major_formatter(matplotlib.ticker.ScalarFormatter())
     ax[2].set_ylim([wct_freq.min(), wct_freq.max()])
     # ax[2].invert_yaxis()
@@ -275,13 +282,11 @@ def plot_wtc_xwt(dyad_number, dyad_info, joint_name, dt, s0):
     # Create 2D grid for arrow quiver to show lead-lag relationships
     wct_sig_mask = wct > sig_clean[:, np.newaxis]
     
-    t_skip = 80
-    p_skip = 7
     
-    t_grid, p_grid = np.meshgrid(timestamps[::t_skip], wct_freq[::p_skip])
-    u = np.cos(a_wct[::p_skip, :: t_skip])
-    v = np.sin(a_wct[::p_skip, ::t_skip])
-    mask = wct_sig_mask[::p_skip, ::t_skip]
+    t_grid, p_grid = np.meshgrid(timestamps[::PHASE_TIME_STEP], wct_freq[::PHASE_SCALE_STEP])
+    u = np.cos(a_wct[::PHASE_SCALE_STEP, :: PHASE_TIME_STEP])
+    v = np.sin(a_wct[::PHASE_SCALE_STEP, ::PHASE_TIME_STEP])
+    mask = wct_sig_mask[::PHASE_SCALE_STEP, ::PHASE_TIME_STEP]
     
     ax[2].quiver(t_grid[mask], p_grid[mask], u[mask], v[mask], 
                  units='width', pivot='mid', headwidth=3, width=0.002, scale=50)
@@ -296,7 +301,7 @@ def plot_wtc_xwt(dyad_number, dyad_info, joint_name, dt, s0):
     
     plt.show()
     
-def compute_cwt(dyad_info, joint_name, dt, dj=1/12):
+def compute_cwt(dyad_info, joint_name, dt, dj=DJ):
     # Compute the wavelet transform for a given pair of time series signals, representing an infant-parent dyad 
     if isinstance(joint_name, list):
         if len(joint_name) == 2: # for unlike joint pairs (ie. arm and leg)
@@ -335,8 +340,8 @@ def main():
         parent_signal = dyad_info["Parent"]["Left Elbow"]
                 
         max_frames = max(len(infant_signal), len(parent_signal))
-        dt = 1/(max_frames/240) # assuming all videos are exactly 4 minutes long (not always true, but can be resolved in batch analyses later)
-        s0 = 2 * dt
+        dt = 1/(max_frames/VIDEO_DURATION_SECONDS) # assuming all videos are exactly 4 minutes long (not always true, but can be resolved in batch analyses later)
+        s0 = MIN_SCALE_MULTIPLIER * dt
 
         # print(f"Computing WTC for {joint_name}....")
         # plot_wtc_xwt(dyad_number, dyad_info, joint_name, dt, s0)

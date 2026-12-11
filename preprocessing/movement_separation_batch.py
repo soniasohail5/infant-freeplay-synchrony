@@ -4,7 +4,7 @@ import json
 import numpy as np
 from scipy.optimize import linear_sum_assignment
 from config.paths import METRABS_ROOT
-from config.settings import SKELETON_JOINT_COUNT
+from config.settings import HEAD_JOINT_INDEX, SKELETON_JOINT_COUNT
 from preprocessing.settings import PROCESSED_FRAMES_DIR as new_folder_dir
 
 # Batch processing for tracking and labeling using frame differencing and the Hungarian assignment algorithm
@@ -25,7 +25,7 @@ def calculate_bounding_box_area(person_boxes):
     return area
 
 def calculate_person_height(joint_keypoints):
-    head_kp = joint_keypoints[15, :] 
+    head_kp = joint_keypoints[HEAD_JOINT_INDEX, :]
     pelvis_kp = joint_keypoints[0, :]
     
     person_height = abs(np.linalg.norm(head_kp - pelvis_kp))
@@ -182,9 +182,9 @@ for folder in sorted(os.listdir(folder_dir)):
             
     # Store empty reference keypoints in case either parent or infant is missing in the first/reference frame
     if len(person_0) == 0:
-        person_0.append(np.zeros((24, 3)))
+        person_0.append(np.zeros((SKELETON_JOINT_COUNT, 3)))
     if len(person_1) == 0:
-        person_1.append(np.full((24, 3), 600))
+        person_1.append(np.full((SKELETON_JOINT_COUNT, 3), 600))
         
     # Add reference frame to the dyad_info_tracking list 
    # In case if 3 detections are found in the first frame 

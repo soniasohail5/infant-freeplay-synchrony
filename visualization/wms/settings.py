@@ -1,6 +1,5 @@
 """Frequency-band and estimator defaults shared by WMS entry points."""
 
-from config.settings import NOMINAL_FPS
 from visualization.settings import DEFAULT_DYAD_SIGNAL_FS
 
 MIN_FREQ = 0.5
@@ -10,6 +9,7 @@ WAVELET_LENGTH_SECONDS = 4.0
 MIN_CYCLES = 3
 MAX_CYCLES = 10
 LOG_SPACING = 1
+WMS_MODES = ("matlab", "corrected")
 OFFLINE_MODE = "corrected"
 OFFLINE_NFREQS = 120
 WMS_FS = DEFAULT_DYAD_SIGNAL_FS

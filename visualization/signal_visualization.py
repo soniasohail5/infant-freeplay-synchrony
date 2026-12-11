@@ -8,19 +8,14 @@ import scipy.io as sio
 from scipy import signal
 import scipy.interpolate as interp
 from preprocessing.signal_postprocessing import linear_interp
+from config.paths import EXTRACTED_2D_DIR
+from config.settings import JOINT_GROUPS, NOMINAL_FPS
+from visualization.settings import FFMPEG_PATH, JOINT_EDGES
 
-VIDEO_DURATION = 240 # in seconds
 
-plt.rcParams['animation.ffmpeg_path'] = '/mnt/c/ffmpeg/bin/ffmpeg.exe'
+plt.rcParams['animation.ffmpeg_path'] = FFMPEG_PATH
 
 # Joint edges for skeleton connectivity
-JOINT_EDGES = [
-    (1, 4), (1, 0), (2, 5), (2, 0), (3, 6), (3, 0),
-    (4, 7), (5, 8), (6, 9), (7, 10), (8, 11), (9, 12),
-    (9, 13), (9, 14),
-    (12, 15), (13, 16), (14, 17),
-    (16, 18), (17, 19), (18, 20), (19, 21), (20, 22), (21, 23),
-]
 
 JOINT_GROUP_COLORS = {
     1: '#e41a1c',  # red - head, spine1, neck
@@ -29,12 +24,6 @@ JOINT_GROUP_COLORS = {
     4: '#ff7f00',  # orange - wrists, hands
 }
 
-JOINT_GROUPS = [
-    [3, 12, 15],
-    [1, 2, 6, 9],
-    [16, 17, 18, 19],
-    [20, 21, 22, 23]
-]
 
 def get_joint_color(joint_idx):
     for group_id, indices in enumerate(JOINT_GROUPS, start=1):
@@ -71,7 +60,7 @@ class VideoLoader:
         self.cap = None
         self.frames_cache = {}
         self.total_frames = 0
-        self.fps = 30
+        self.fps = NOMINAL_FPS
         self.width = 0
         self.height = 0
         
@@ -125,7 +114,7 @@ class SkeletalVisualizer:
     Can overlay skeleton on original video frames.
     """
     
-    def __init__(self, raw_data, filtered_data, fs=30, title="Skeletal Comparison", video_path=None):
+    def __init__(self, raw_data, filtered_data, fs=NOMINAL_FPS, title="Skeletal Comparison", video_path=None):
         """
         Args:
             raw_data: Original keypoints, shape (n_joints, 2, n_frames)
@@ -560,7 +549,7 @@ class SkeletalVisualizer:
         plt.close(fig)
 
 
-def visualize_filtering_result(raw_data, filtered_data, fs=30, 
+def visualize_filtering_result(raw_data, filtered_data, fs=NOMINAL_FPS,
                                 mode='interactive', video_path=None, 
                                 playback_speed=30.0, **kwargs):
     
@@ -594,7 +583,7 @@ def main():
     
     # Load data
     video_path = "/mnt/myd/IN-PERSON EXPERIMENT RECORDINGS/3HYPER FREEPLAY/3HYPER DV FREEPLAY/3HYPER.040 FREEPLAY CROPPED DV.mp4"
-    keypoints_path = "/mnt/c/3HYPER FREEPLAY DV METRABS/MATLAB Keypoints 2/2D Keypoints/3HYPER.040 FREEPLAY DV EXTRACTED 2D Keypoints.mat"
+    keypoints_path = f"{EXTRACTED_2D_DIR}/3HYPER.040 FREEPLAY DV EXTRACTED 2D Keypoints.mat"
     keypoints_mat = sio.loadmat(keypoints_path)
 
     # Get raw data for person 0
@@ -606,7 +595,7 @@ def main():
     
     # Apply filtering
     filtered_data = raw_data.copy()
-    fs = 30
+    fs = NOMINAL_FPS
     
     # Filter all joints (different parameter sets for each group)
     infant_group_filter_params = [

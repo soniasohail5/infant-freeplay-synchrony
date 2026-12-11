@@ -2,6 +2,8 @@
 
 WTC estimates local coherence by smoothing wavelet spectra over time and scale. The time smoothing depends on frequency. The calculation uses a Morlet wavelet and keeps the timeline intact when signals contain gaps. For the gap cutoff, the implementation defines the effective WTC window as two Gaussian standard deviations of the time smoothing. A gap longer than half that window splits the calculation at the corresponding scale.
 
+Edit [settings.py](settings.py) for shared WTC scale, significance, frequency-tick, and phase-arrow defaults.
+
 | Function or entry point | Inputs | Output | When to use |
 | --- | --- | --- | --- |
 | `single_dyad_wtc_analysis.load_data_mat(keypoints_path)` | Processed MAT with `Infant` and `Parent` arrays | Dyad ID and per-person dictionaries keyed by joint name | Load movement data for WTC or the video viewers |

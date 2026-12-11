@@ -11,12 +11,19 @@ from matplotlib.transforms import Bbox, TransformedBbox
 from matplotlib.widgets import RadioButtons
 
 from visualization.wtc.single_dyad_wtc_analysis import compute_wtc
-from visualization.wms.wms_video_visualization import (
+from visualization.wms.wms_video_visualization import VideoWMSViewer
+from visualization.wms.settings import WMS_MODES
+from visualization.settings import (
     DEFAULT_FIRST_KEYPOINT_FRAME,
     KEYPOINTS_PATH,
     MOVEMENT_PATH,
     VIDEO_PATH,
-    VideoWMSViewer,
+)
+from visualization.wtc.settings import (
+    FREQUENCY_TICKS,
+    MIN_SCALE_MULTIPLIER,
+    PHASE_SCALE_STEP,
+    PHASE_TIME_STEP,
 )
 
 
@@ -36,8 +43,9 @@ class VideoWTCWMSViewer(VideoWMSViewer):
         self.ax_wms = self.fig.add_axes([0.47, 0.19, 0.35, 0.23])
         mode_ax = self.fig.add_axes([0.845, 0.075, 0.15, 0.085])
         mode_ax.set_title("WMS mode", fontsize=10)
-        modes = ("matlab", "corrected")
-        self.wms_mode_radio = RadioButtons(mode_ax, modes, active=modes.index(self.wms_mode))
+        self.wms_mode_radio = RadioButtons(
+            mode_ax, WMS_MODES, active=WMS_MODES.index(self.wms_mode)
+        )
         self.wms_mode_radio.on_clicked(self._set_wms_mode)
 
     def _set_wms_mode(self, mode):
@@ -52,7 +60,7 @@ class VideoWTCWMSViewer(VideoWMSViewer):
         pair = (self.infant_joint, self.parent_joint)
         if pair not in self.wtc_cache:
             dt = 1 / self.video_fps
-            self.wtc_cache[pair] = compute_wtc(self.dyad_info, list(pair), 2 * dt, dt)
+            self.wtc_cache[pair] = compute_wtc(self.dyad_info, list(pair), MIN_SCALE_MULTIPLIER * dt, dt)
 
         super()._load_joint_pair()
         self.coherence, phase, coi, frequencies, significance = self.wtc_cache[pair]
@@ -64,7 +72,7 @@ class VideoWTCWMSViewer(VideoWMSViewer):
         ax.set_xlabel("Video time (s)")
         ax.set_ylabel("Frequency (Hz)")
         ax.set_yscale("log", base=2)
-        ax.set_yticks([0.03, 0.06, 0.12, 0.25, 0.5, 1, 2, 4, 8])
+        ax.set_yticks(FREQUENCY_TICKS)
         ax.yaxis.set_major_formatter(ScalarFormatter())
         ax.set_ylim(frequencies.min(), frequencies.max())
         time_limit = max(self.wtc_times[-1], self.ax_wms.get_xlim()[1])
@@ -103,9 +111,9 @@ class VideoWTCWMSViewer(VideoWMSViewer):
         )
         coi_fill.set_clip_box(reveal_box)
 
-        arrow_times, arrow_freqs = np.meshgrid(self.wtc_times[::80], frequencies[::7])
-        significant = (above_threshold[::7, ::80] > 0) & np.isfinite(phase[::7, ::80])
-        angles = phase[::7, ::80][significant]
+        arrow_times, arrow_freqs = np.meshgrid(self.wtc_times[::PHASE_TIME_STEP], frequencies[::PHASE_SCALE_STEP])
+        significant = (above_threshold[::PHASE_SCALE_STEP, ::PHASE_TIME_STEP] > 0) & np.isfinite(phase[::PHASE_SCALE_STEP, ::PHASE_TIME_STEP])
+        angles = phase[::PHASE_SCALE_STEP, ::PHASE_TIME_STEP][significant]
         if angles.size:
             arrows = ax.quiver(
                 arrow_times[significant], arrow_freqs[significant],

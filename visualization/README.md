@@ -2,6 +2,8 @@
 
 This folder combines the source video, extracted keypoints, and synchrony results on one timeline. The combined viewer shows WTC and WMS side by side and uses one joint selection and one playback state. The [WTC](wtc/README.md) and [WMS](wms/README.md) folders cover the individual estimators.
 
+Edit [settings.py](settings.py) for shared recording paths, initial joints, keypoint alignment, and skeleton viewer settings.
+
 | Function or entry point | Inputs | Output | When to use |
 | --- | --- | --- | --- |
 | `VideoWTCWMSViewer(video_path, movement_path, keypoints_path, first_keypoint_frame=0)` | MP4, processed movement MAT, extracted 2D keypoints MAT, and optional zero-based start frame | Interactive Matplotlib figure with shared selectors, playback, and WMS mode control | Compare WTC and WMS for the same pair and video frame |

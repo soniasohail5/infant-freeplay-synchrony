@@ -12,13 +12,26 @@ from numpy.lib.stride_tricks import sliding_window_view
 from visualization.synchrony_gaps import paired_segments
 
 from config.paths import OUTPUTS_DIR
+from config.settings import NOMINAL_FPS
+from visualization.wms.settings import (
+    LOG_SPACING,
+    MAX_CYCLES,
+    MAX_FREQ,
+    MIN_CYCLES,
+    MIN_FREQ,
+    OFFLINE_MODE,
+    OFFLINE_NFREQS,
+    WAVELET_LENGTH_SECONDS,
+    WINDOW_SECONDS,
+    WMS_MODES,
+)
 
 
-def compute_wms_from_signals(x, y, fs=30.0, window_seconds=4.0,
-                             minfreq=0.5, maxfreq=2.0,
-                             mincycle=3.0, maxcycle=10.0, nfreqs=120,
-                             loglinear=1, wavelet_length=4.0,
-                             mode='corrected', compute_median=False):
+def compute_wms_from_signals(x, y, fs=NOMINAL_FPS, window_seconds=WINDOW_SECONDS,
+                             minfreq=MIN_FREQ, maxfreq=MAX_FREQ,
+                             mincycle=MIN_CYCLES, maxcycle=MAX_CYCLES, nfreqs=OFFLINE_NFREQS,
+                             loglinear=LOG_SPACING, wavelet_length=WAVELET_LENGTH_SECONDS,
+                             mode=OFFLINE_MODE, compute_median=False):
     """Compute WMS using the original Morlet transform and selectable entropy estimator.
 
     The original MATLAB code uses win=round(window_seconds*fs), win+1 phase samples/window,
@@ -34,7 +47,7 @@ def compute_wms_from_signals(x, y, fs=30.0, window_seconds=4.0,
         raise ValueError('Invalid fs/frequency limits')
     if mincycle <= 0 or maxcycle <= 0 or nfreqs < 1 or wavelet_length <= 0:
         raise ValueError('Invalid cycle count or frequency count')
-    if mode not in ('matlab', 'corrected'):
+    if mode not in WMS_MODES:
         raise ValueError('mode must be matlab or corrected')
     win = int(np.floor(window_seconds * fs + 0.5))  # MATLAB round for positive values
     if win < 2 or win >= x.size:
@@ -148,7 +161,7 @@ def _compute_segment(x, y, win, freqs, cycles, wave_time, half, nbins, mode, com
     return wt_x, wt_y, phase, wms, coh, mean_phase, median_phase
 
 
-def compute_wms(x, y, fs=30.0, **kwargs):
+def compute_wms(x, y, fs=NOMINAL_FPS, **kwargs):
     """Standalone WMS function taking two 1D signals directly.
 
     Parameters
@@ -209,12 +222,12 @@ def compare_to_matlab(mat, results):
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--matlab', help='MAT file containing x and y arrays')
-    ap.add_argument('--fs', type=float, default=30.0)
-    ap.add_argument('--mode', choices=['matlab', 'corrected'], default='corrected')
+    ap.add_argument('--fs', type=float, default=NOMINAL_FPS)
+    ap.add_argument('--mode', choices=WMS_MODES, default=OFFLINE_MODE)
     ap.add_argument('--save', default=OUTPUTS_DIR / "python_wms_results.mat")
     ap.add_argument('--plot', action='store_true')
-    ap.add_argument('--window-seconds', type=float, default=4.0)
-    ap.add_argument('--nfreqs', type=int, default=120)
+    ap.add_argument('--window-seconds', type=float, default=WINDOW_SECONDS)
+    ap.add_argument('--nfreqs', type=int, default=OFFLINE_NFREQS)
     args = ap.parse_args()
 
     if not args.matlab:

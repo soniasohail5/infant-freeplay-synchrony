@@ -6,14 +6,17 @@ import matplotlib.pyplot as plt
 from mpl_toolkits.mplot3d import Axes3D
 from matplotlib.patches import Rectangle
 import tensorflow_hub as hub
+from config.settings import SKELETON_JOINT_COUNT
+from config.paths import JOINT_CONNECTIONS_DIR, JOINT_EDGES_PATH, METRABS_ROOT
+from preprocessing.settings import FRAME_EXPORT_PREFIX
 
 #%%
 
-folder_dir = "/mnt/c/3HYPER FREEPLAY DV METRABS/3HYPER.0"
+folder_dir = f"{METRABS_ROOT}/{FRAME_EXPORT_PREFIX}"
 
 # Load METRABS model (only for skeleton and joint edges/connections)
-joint_names = np.loadtxt("/mnt/c/metrabs joint connections/joint_names.txt", dtype='str')
-joint_edges = np.loadtxt("/mnt/c/metrabs joint connections/joint_edges.txt", dtype='int')
+joint_names = np.loadtxt(f"{JOINT_CONNECTIONS_DIR}/joint_names.txt", dtype='str')
+joint_edges = np.loadtxt(JOINT_EDGES_PATH, dtype='int')
 
 # Label mapping
 person_ids = [0, 1, 2]  # Infant, parent, or other (object or other individual)
@@ -65,8 +68,8 @@ else:
                 print(person_id)
                 poses3d = np.array(person["poses3d"])
                 poses2d = np.array(person["poses2d"])
-                poses3d = poses3d.reshape(24, 3)
-                poses2d = poses2d.reshape(24, 2)
+                poses3d = poses3d.reshape(SKELETON_JOINT_COUNT, 3)
+                poses2d = poses2d.reshape(SKELETON_JOINT_COUNT, 2)
 
                 x_max_temp = poses3d[:, 0].max()
                 x_min_temp = poses3d[:, 0].min()

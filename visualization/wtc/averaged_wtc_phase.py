@@ -8,6 +8,11 @@ from preprocessing.signal_postprocessing import find_missing_segments_indices
 from numpy.lib.stride_tricks import sliding_window_view
 
 from config.paths import IMAGES_DIR
+from visualization.settings import (
+    DEFAULT_DYAD_SIGNAL_FS,
+    MOVEMENT_PATH as JOINT_MOVEMENT_PATH,
+)
+from visualization.wtc.settings import MIN_SCALE_MULTIPLIER
 
 '''
 Windowed averaging of wavelet coherence and phase angles computed from head and shoulder keypoint data for a dyad within a specific frequency band.
@@ -41,7 +46,6 @@ WINDOW_OVERLAP_SECONDS = 2
 FREQ_LOW = 0.5 # in Hz
 FREQ_HIGH = 1.5 # in Hz
 SELECTED_JOINT_NAMES = ['Head', 'Left Shoulder', 'Right Shoulder', 'Left Elbow', 'Right Elbow']
-JOINT_MOVEMENT_PATH = "/mnt/c/3HYPER FREEPLAY DV METRABs/MATLAB Keypoints 2/2D Keypoints Processed/3HYPER.025 FREEPLAY DV PROCESSED 2D Keypoints.mat"
 SHOULDER_JOINT_PAIRS = list(product(SELECTED_JOINT_NAMES[1:3], repeat=2))
 ELBOW_JOINT_PAIRS = list(product(SELECTED_JOINT_NAMES[3:], repeat=2))
 
@@ -120,10 +124,10 @@ def plot_phase_binned(head_phase_binned: list[np.int64], shoulder_phase_binned: 
 def main():
     # Load movement data 
     dyad_info = load_data_mat(JOINT_MOVEMENT_PATH)
-    frame_rate = 27.49 # taken from database, but needs to be adjusted for every sample
+    frame_rate = DEFAULT_DYAD_SIGNAL_FS # taken from database, but needs to be adjusted for every sample
     max_frames = max(len(dyad_info["Parent"]["Head"]), len(dyad_info["Infant"]["Head"]))
     dt = 1/frame_rate # period of the signal (s)
-    s0 = 2 * dt  # smallest scale of the wavelet transform
+    s0 = MIN_SCALE_MULTIPLIER * dt  # smallest scale of the wavelet transform
     
     print(SHOULDER_JOINT_PAIRS)
     print(ELBOW_JOINT_PAIRS)

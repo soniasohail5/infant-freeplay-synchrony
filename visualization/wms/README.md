@@ -2,6 +2,8 @@
 
 WMS measures how concentrated the relative wavelet phase is within a sliding window. The video viewers use `wms_matlab.py`, which advances one sample at a time and reports each window at its right endpoint. Gaps longer than half the analysis window split the calculation. Windows crossing a split are blank. Shorter gaps are interpolated within the retained segment.
 
+Edit [settings.py](settings.py) for shared WMS frequency and wavelet defaults. The viewer and offline CLI have separate defaults for histogram mode and frequency count.
+
 | Function or entry point | Inputs | Output | When to use |
 | --- | --- | --- | --- |
 | `wms_matlab.compute_wms(x, y, fs=30.0, **kwargs)` / `compute_wms_from_signals(...)` | Equal-length 1D movement series and sampling rate in Hz. Options include `window_seconds`, `minfreq`, `maxfreq`, `nfreqs`, `loglinear`, `mincycle`, `maxcycle`, `wavelet_length`, `mode`, and `compute_median` | WMS, phase coherence, circular mean phase, optional median phase, endpoint times, frequencies, CWT arrays, relative phase, and bin count | Calculate the same WMS estimator used by the video viewers |

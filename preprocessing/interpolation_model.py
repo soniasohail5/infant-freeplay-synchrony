@@ -8,6 +8,7 @@ from preprocessing.interpolation_threshold_plotting import find_interpolated_gap
 from preprocessing.signal_postprocessing import replace_missing
 from preprocessing.signal_plotting import find_missing_segments_indices
 from preprocessing.interpolation_model_functions import calculate_num_interpolated_gaps, calculate_largest_gap_not_interpolated, calculate_remaining_duration_pct, calculate_remaining_interpolated_pct, calculate_remaining_duration_seconds
+from config.settings import HEAD_JOINT_INDEX
 from config.paths import EXTRACTED_2D_DIR
 from preprocessing.settings import (
     GAP_THRESHOLD_FRAMES,
@@ -67,8 +68,8 @@ def main():
         
         print(f"Extracting from {file} .....")
         
-        infant_signal, infant_nan = replace_missing(infant_keypoint_data[15, 0, :])
-        parent_signal, parent_nan = replace_missing(parent_keypoint_data[15, 0, :])
+        infant_signal, infant_nan = replace_missing(infant_keypoint_data[HEAD_JOINT_INDEX, 0, :])
+        parent_signal, parent_nan = replace_missing(parent_keypoint_data[HEAD_JOINT_INDEX, 0, :])
         
         infant_total_gaps = find_missing_segments_indices(infant_signal)
         parent_total_gaps = find_missing_segments_indices(parent_signal)

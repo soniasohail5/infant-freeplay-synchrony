@@ -10,6 +10,7 @@ DESIRED_JOINT_NAMES = [
     "Left Shoulder", "Right Shoulder", "Left Elbow", "Right Elbow",
 ]
 JOINT_TO_INDEX = dict(zip(DESIRED_JOINT_NAMES, DESIRED_JOINT_INDICES))
+HEAD_JOINT_INDEX = JOINT_TO_INDEX["Head"]
 JOINT_GROUPS = [
     [3, 12, 15],
     [1, 2, 6, 9],
