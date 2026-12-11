@@ -20,3 +20,9 @@ python -m preprocessing.plot_interpolation_model
 ```
 
 Review the head-threshold curve in [images](../images/README.md) and inspect the summary plot for individual recordings with substantial remaining gaps. The summary plot is displayed by default. The scripts use separate configured thresholds, so record the chosen value in the model and preprocessing settings before generating final movement files. Workbook operations require `openpyxl`.
+
+## Example figure
+
+![Per-dyad summary showing accepted and rejected gaps, largest rejected gaps, and retained data](../images/documentation/interpolation-model.png)
+
+The plot produced from `interpolation_model_summary.xlsx`. The rows show infant and parent results for dyads with rejected gaps.

@@ -30,3 +30,9 @@ coherence, phase, coi, frequencies, significance = compute_wtc(
 ```
 
 Use the [combined viewer](../README.md) to inspect the same joint pair against the original movement and the WMS result.
+
+## Example figure
+
+![Dyad 25 head signals, cross-wavelet power, and wavelet coherence](../../outputs/images/documentation/wtc-heatmap.png)
+
+Output from `plot_wtc_xwt` using the processed infant and parent head signals for dyad 25.

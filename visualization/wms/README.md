@@ -23,3 +23,9 @@ python -m visualization.wms.wms_matlab --matlab path/to/pair.mat \
 ```
 
 Use `--mode corrected` for a full-circle phase histogram with the requested number of bins. The `matlab` mode reproduces the released function's modulo-1 phase folding and bin-edge convention. In the [combined viewer](../README.md), select either mode to compare the same joint pair at a shared video frame.
+
+## Example figure
+
+![Corrected-mode WMS heatmap for dyad 25, infant neck and parent right elbow](../../outputs/images/documentation/wms-heatmap.png)
+
+Corrected-mode WMS computed from dyad 25’s processed movement signals and rendered with `wms_matlab.plot_wms_heatmap`.

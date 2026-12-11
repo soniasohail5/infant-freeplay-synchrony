@@ -16,3 +16,9 @@ This folder collects quality-control plots and synchrony summaries for reviewing
 1. Run `python -m preprocessing.data_loss_histogram` and `python -m preprocessing.avg_data_loss_plotting` after the corresponding workbooks exist.
 2. From an offline WMS calculation, save `plot_wms_heatmap(results, "Neck / Right Elbow")` with `fig.savefig("outputs/images/dyad25_wms_neck_right_elbow.png")`.
 3. Keep the dyad, joint pair, estimator mode, and window settings with any figure used to compare synchrony.
+
+## Example figure
+
+![Saved WMS heatmap from the processed dyad 25 movement signals](documentation/wms-heatmap.png)
+
+A PNG exported from the corrected-mode WMS plot for dyad 25.

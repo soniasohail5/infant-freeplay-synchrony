@@ -24,3 +24,9 @@ python -m visualization.wtc_wms_video_visualization
 ```
 
 For another recording, pass `--video`, `--movement`, and `--keypoints`. Set `--first-keypoint-frame` if the first sample in both MAT files starts after video frame zero. Choose the infant and parent joints, seek to a movement bout, then compare the heatmaps using the shared cursor. Switch **WMS mode** to compare the two histogram estimators at the same frame. Blank cells can indicate unrevealed or unavailable estimates, including long tracking gaps.
+
+## Example figure
+
+![Dyad 25 recording in the combined viewer with WTC, WMS, joint selectors, and playback controls](../outputs/images/documentation/combined-viewer.png)
+
+The combined viewer paused at frame 2310 of dyad 25, showing WTC and MATLAB-mode WMS for the infant neck and parent right elbow.

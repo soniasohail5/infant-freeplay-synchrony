@@ -16,3 +16,9 @@ Shared filesystem locations live in [paths.py](paths.py). Study assumptions and 
 1. Find dyad 25 in `video_info.json` and confirm the video name, frame rate, and 2D keypoint basename.
 2. Resolve the recording and extracted keypoints with the functions above. For example, call `get_mat_file_path(25, keypoint_directory)` and enter `2D` at the prompt.
 3. Pass the extracted MAT file to [preprocessing](../preprocessing/README.md) or use it as `--keypoints` in the [combined viewer](../visualization/README.md). The viewer also needs the separate processed movement MAT file.
+
+## Example figure
+
+![Standalone WMS viewer opened with dyad 25 video and keypoints resolved through the catalog](../outputs/images/documentation/catalog-selected-viewer.png)
+
+The standalone WMS viewer opened with dyad 25. The video and extracted keypoint paths were resolved through the catalog.
