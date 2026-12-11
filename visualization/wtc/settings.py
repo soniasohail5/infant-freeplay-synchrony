@@ -1,0 +1,8 @@
+"""Settings shared by WTC calculations and plots."""
+
+DJ = 1 / 12
+SIGNIFICANCE_LEVEL = 0.95
+MIN_SCALE_MULTIPLIER = 2
+PHASE_TIME_STEP = 80
+PHASE_SCALE_STEP = 7
+FREQUENCY_TICKS = (0.03, 0.06, 0.12, 0.25, 0.5, 1, 2, 4, 8)
