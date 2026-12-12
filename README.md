@@ -2,7 +2,7 @@
 
 This project uses prerecorded free-play videos to study how infants and parents coordinate their movements. We track selected joints, turn their positions into movement signals, and compare the signals over time. The combined viewer lets you check the results against the original video.
 
-## How the pipeline works
+## Pipeline
 
 1. Use MeTRAbs to estimate joint locations in each video frame.
 2. Track which detections belong to the infant and parent, correct known swaps, and export the 2D keypoints.
@@ -11,6 +11,34 @@ This project uses prerecorded free-play videos to study how infants and parents 
 5. Display the video, selected joint markers, and both heatmaps on the same timeline.
 
 See the [pipeline diagram](outputs/images/documentation/pipeline-diagram.png) for the flow from video to figure.
+
+## Dependencies
+
+Use Python 3.12 in a virtual environment. To install libraries individually, use the package names below with pip, for example `python -m pip install numpy`.
+
+| pip package | usage |
+| --- | --- |
+| `numpy` | Joint coordinates and movement signal calculations |
+| `scipy` | Reading and writing MAT files, interpolation, and signal filtering |
+| `matplotlib` | Plots, heatmaps, and interactive viewer controls |
+| `opencv-python` | Reading video frames through the `cv2` module |
+| `pycwt` | Wavelet transform coherence (WTC) |
+| `pandas` | Preprocessing and tabular reports |
+| `openpyxl` | Reading and writing Excel workbooks |
+| `tensorflow` | Running the MeTRAbs pose estimation model |
+| `tensorflow-hub` | Loading MeTRAbs for pose estimation and frame visualization |
+| `setuptools<82` | Providing `pkg_resources` for the extraction scripts |
+
+For the combined viewer and WTC/WMS analysis, install the first five packages together and use an interactive Matplotlib backend such as TkAgg or QtAgg.
+
+```bash
+python -m pip install numpy scipy matplotlib opencv-python pycwt
+```
+
+Install additional packages only for the steps you use.
+
+- **Preprocessing and Excel reports** — `python -m pip install pandas openpyxl`
+- **MeTRAbs pose estimation and frame visualization** — `python -m pip install tensorflow tensorflow-hub "setuptools<82"`
 
 ## Quick start
 
