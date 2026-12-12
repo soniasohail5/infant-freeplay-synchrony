@@ -146,11 +146,11 @@ Sources — Postprocessing Methods, pp. 10–11. Approaches to Filtering Joint K
 
 <!-- page -->
 
-## Why the interpolation cutoff is 12 frames
+## Deciding Interpolation Cutoff
 
 Published criteria varied substantially. Some studies limited each gap to five or twenty frames. Another considered the fraction of the entire recording that was missing. Those rules answer different questions. A recording with little total loss can still contain a single long interruption, while dozens of short gaps may all meet a per-gap limit.
 
-### How the threshold was tested
+### Threshold Testing and Validation 
 
 For each dyad, the threshold sweep varied the maximum eligible gap from 5 to 30 frames. The analysis counted eligible gaps and calculated the percentages of frames recovered and lost at each cutoff, then compared summary statistics across dyads. A few recordings with extensive loss pulled the mean upward, so the median better represented a typical recording.
 
@@ -281,4 +281,4 @@ A rupture interrupts an established pattern of coordination. A repair occurs whe
 
 For each planned comparison, report the number of eligible dyads, usable paired duration, fraction interpolated and results for both real and comparison pairs. Keep a separate count of video-confirmed events and disagreements. Report whether the conclusions change when heavily interpolated intervals are removed.
 
-Sources — Windowed Multiscale Synchrony for Dyadic Joint Movement Analysis, pp. 3–10. [Released MATLAB implementation](https://github.com/aaronlikens/wms)
+Sources — Windowed Multiscale Synchrony [Released MATLAB implementation](https://github.com/aaronlikens/wms)

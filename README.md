@@ -4,7 +4,7 @@ This project uses prerecorded free-play videos to study how infants and parents 
 
 ## Pipeline
 
-1. Use MeTRAbs to estimate joint locations in each video frame.
+1. Use [MeTRAbs](https://github.com/isarandi/metrabs) to estimate joint locations in each video frame.
 2. Track which detections belong to the infant and parent, correct known swaps, and export the 2D keypoints.
 3. Fill short gaps and smooth the coordinates to create movement signals.
 4. Calculate wavelet transform coherence (WTC) and windowed multiscale synchrony (WMS) for the selected joint pair.
@@ -25,7 +25,7 @@ Use Python 3.12 in a virtual environment. To install libraries individually, use
 | `pycwt` | Wavelet transform coherence (WTC) |
 | `pandas` | Preprocessing and tabular reports |
 | `openpyxl` | Reading and writing Excel workbooks |
-| `tensorflow` | Running the MeTRAbs pose estimation model |
+| `tensorflow` | Running the [MeTRAbs](https://github.com/isarandi/metrabs) pose estimation model |
 | `tensorflow-hub` | Loading MeTRAbs for pose estimation and frame visualization |
 | `setuptools<82` | Providing `pkg_resources` for the extraction scripts |
 
