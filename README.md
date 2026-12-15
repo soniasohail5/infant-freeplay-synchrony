@@ -1,4 +1,4 @@
-# Infant–parent movement synchrony during free play
+# Quantifying Infant-Parent Movement Synchrony From Freeplay Using Human Pose Estimation & Wavelet Analysis
 
 This project uses prerecorded free-play videos to study how infants and parents coordinate their movements. We track selected joints, turn their positions into movement signals, and compare the signals over time. The combined viewer lets you check the results against the original video.
 
